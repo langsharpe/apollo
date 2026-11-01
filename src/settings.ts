@@ -1,9 +1,10 @@
 import type { EffortLevel } from "@anthropic-ai/claude-agent-sdk";
-import { Notice, PluginSettingTab, type App, type SettingDefinitionItem } from "obsidian";
+import { Notice, PluginSettingTab, SettingGroup, SettingPage, type App, type SettingDefinitionItem, type SettingDefinitionPage } from "obsidian";
 import { resolveShellEnv } from "./cli";
 import { EFFORT_LEVELS, modelOptions, PERMISSION_MODES, type ChatPermissionMode } from "./chat-options";
 import type ApolloPlugin from "./main";
 import { OBSIDIAN_TOOLS } from "./vault-tools";
+import { FILE_PLACEHOLDER, newWorkflow, workflowName, workflowPreview, type Workflow } from "./workflows";
 
 /** Where new chats open (TAB-2). */
 export const CHAT_PLACEMENTS = {
@@ -76,6 +77,8 @@ export interface ApolloSettings {
 	/** Show thinking and tool calls in chats that haven't been switched individually. */
 	showWork: boolean;
 	icon: ApolloIcon;
+	/** Prompts that run on a note from its menus (WF-1). */
+	workflows: Workflow[];
 }
 
 export const DEFAULT_SETTINGS: ApolloSettings = {
@@ -95,6 +98,7 @@ export const DEFAULT_SETTINGS: ApolloSettings = {
 	autoPresent: false,
 	showWork: false,
 	icon: "bot-message-square",
+	workflows: [],
 };
 
 /** Control keys for per-tool toggles, which are stored in `disabledObsidianTools`. */
@@ -132,6 +136,28 @@ export class ApolloSettingTab extends PluginSettingTab {
 		if (key === "obsidianTools") this.update();
 		if (key === "showWork") this.plugin.applyShowWork();
 		if (key === "icon") this.plugin.applyIcon();
+	}
+
+	private async saveWorkflows(workflows: Workflow[]): Promise<void> {
+		this.plugin.settings.workflows = workflows;
+		await this.saveWorkflowEdit();
+		this.update();
+	}
+
+	/** Saves a change to a workflow and gives its command the new name. */
+	private async saveWorkflowEdit(): Promise<void> {
+		this.plugin.registerWorkflowCommands();
+		await this.plugin.save();
+	}
+
+	/** Each workflow is a page of its own, named after it, with its prompt as the description. */
+	private workflowPages(): SettingDefinitionPage<SettingKey>[] {
+		return this.plugin.settings.workflows.map((workflow) => ({
+			type: "page",
+			name: workflowName(workflow),
+			desc: workflowPreview(workflow),
+			page: () => new WorkflowPage(workflow, () => this.saveWorkflowEdit(), () => this.update()),
+		}));
 	}
 
 	/** None, then each output style Claude Code last reported. */
@@ -244,12 +270,29 @@ export class ApolloSettingTab extends PluginSettingTab {
 				},
 			},
 			{
+				type: "list",
+				heading: "Workflows",
+				emptyState: `No workflows yet. A workflow is a prompt you run on a note from its right-click menu or the command palette, with ${FILE_PLACEHOLDER} where a file goes, if it uses one.`,
+				addItem: {
+					name: "Add workflow",
+					action: () => void this.saveWorkflows([...this.plugin.settings.workflows, newWorkflow()]),
+				},
+				onDelete: (index) => void this.saveWorkflows(this.plugin.settings.workflows.filter((_, i) => i !== index)),
+				onReorder: (from, to) => {
+					const workflows = [...this.plugin.settings.workflows];
+					const [moved] = workflows.splice(from, 1);
+					if (moved) workflows.splice(to, 0, moved);
+					void this.saveWorkflows(workflows);
+				},
+				items: this.workflowPages(),
+			},
+			{
 				type: "group",
 				heading: "Obsidian tools",
 				items: [
 					{
 						name: "Include Obsidian tools",
-						desc: "Gives Claude tools that use Obsidian's own API: links and backlinks, outlines, frontmatter and tag edits, link-safe moves, trash, and opening notes for you to look at. They run inside Obsidian, so there's no extra process. Read-only tools run without asking; the rest follow the chat's permission mode. Applies from a chat's next Claude Code process.",
+						desc: "Gives Claude tools that use Obsidian's own API: links and backlinks, outlines, frontmatter and tag edits, link-safe moves, trash, opening notes for you to look at, and saving workflows. They run inside Obsidian, so there's no extra process. Read-only tools run without asking; the rest follow the chat's permission mode. Applies from a chat's next Claude Code process.",
 						control: { type: "toggle", key: "obsidianTools" },
 					},
 					{
@@ -290,5 +333,85 @@ export class ApolloSettingTab extends PluginSettingTab {
 				],
 			},
 		];
+	}
+}
+
+/**
+ * One workflow's name and prompt (WF-1). Drawn by hand rather than from
+ * definitions: redrawing the tab while a declarative page is open empties
+ * the page, so the list picks up a new name when you leave instead.
+ */
+class WorkflowPage extends SettingPage {
+	private changed = false;
+
+	constructor(
+		private readonly workflow: Workflow,
+		private readonly save: () => Promise<void>,
+		private readonly onLeave: () => void,
+	) {
+		super();
+		this.title = workflowName(workflow);
+	}
+
+	override display(): void {
+		this.containerEl.empty();
+		new SettingGroup(this.containerEl)
+			.addSetting((setting) =>
+				setting
+					.setName("Name")
+					.setDesc("What the menu and the command palette show.")
+					.addText((text) =>
+						text
+							.setPlaceholder("Untitled workflow")
+							.setValue(this.workflow.name)
+							.onChange((value) => {
+								this.workflow.name = value;
+								this.changed = true;
+								void this.save();
+							}),
+					),
+			)
+			.addSetting((setting) =>
+				setting
+					.setName("Prompt")
+					.setDesc(
+						`Goes to a new chat as written. ${FILE_PLACEHOLDER} becomes a file's path, written as the Reference format setting says: the note whose menu you used, or from the command palette, one you pick. Leave it out if the workflow isn't about a file. Start with /skill-name to run a skill.`,
+					)
+					.addTextArea((text) => {
+						text.inputEl.rows = 8;
+						text.setValue(this.workflow.prompt).onChange((value) => {
+							this.workflow.prompt = value;
+							this.changed = true;
+							void this.save();
+						});
+					}),
+			)
+			.addSetting((setting) =>
+				setting
+					.setName("Send immediately")
+					.setDesc("Turn this off to open the chat with the prompt in the input and the cursor after it, so you can finish it and send it yourself, as with /skill-name and an argument.")
+					.addToggle((toggle) =>
+						toggle.setValue(this.workflow.send).onChange((value) => {
+							this.workflow.send = value;
+							void this.save();
+						}),
+					),
+			)
+			.addSetting((setting) =>
+				setting
+					.setName("Show in menu")
+					.setDesc("List it when you right-click in a note, and in a note's ⋯ and file explorer menus. It's always in the command palette.")
+					.addToggle((toggle) =>
+						toggle.setValue(this.workflow.showInMenu).onChange((value) => {
+							this.workflow.showInMenu = value;
+							void this.save();
+						}),
+					),
+			);
+	}
+
+	override hide(): void {
+		super.hide();
+		if (this.changed) this.onLeave();
 	}
 }

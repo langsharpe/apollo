@@ -1,16 +1,18 @@
-import { FileSystemAdapter, Notice, Plugin, View, WorkspaceTabs, debounce, setIcon, type Editor, type Menu, type TAbstractFile, type TFile, type WorkspaceLeaf } from "obsidian";
+import { FileSystemAdapter, Notice, Plugin, TFile, View, WorkspaceTabs, debounce, setIcon, type Editor, type Menu, type TAbstractFile, type WorkspaceLeaf } from "obsidian";
 import { CommandCatalogue, type CatalogueCache } from "./catalogue";
 import { CHAT_VIEW_TYPE, ChatView, NEW_CHAT_TITLE, type ChatViewState } from "./chat-view";
 import { userPrompt } from "./transcript-history";
 import type { ChatSession } from "./chat-session";
 import { errorMessage } from "./format";
-import { confirmAction, promptText } from "./modals";
+import { confirmAction, pickFile, promptText } from "./modals";
 import { deferredHeader, menuSectionOrder, printHotkey, refreshTabHeader, setRibbonItemIcon, usedMenuSections } from "./obsidian-internals";
 
 import { formatSelection } from "./references";
 import { SESSION_LIST_VIEW_TYPE, SessionListView } from "./session-list-view";
 import { SessionStore, type SessionMeta } from "./sessions";
 import { APOLLO_ICONS, ApolloSettingTab, ApolloSettings, DEFAULT_SETTINGS, type ChatPlacement } from "./settings";
+import { isRunnable, loadWorkflow, usesFile, workflowName, workflowPrompt, type Workflow } from "./workflows";
+import { openFiles } from "./workspace";
 
 interface PluginData extends Partial<ApolloSettings> {
 	sessionMeta?: Partial<SessionMeta>;
@@ -37,8 +39,13 @@ export default class ApolloPlugin extends Plugin {
 	/** The chat that last had focus, where "Add to chat" goes. */
 	private lastChat: WorkspaceLeaf | null = null;
 
+	/** IDs of the commands registered for workflows, so they can be replaced when workflows change. */
+	private workflowCommandIds: string[] = [];
+
 	/** The "New Apollo chat" ribbon button, which shows the icon setting. */
 	private ribbonEl: HTMLElement | null = null;
+
+	private settingTab!: ApolloSettingTab;
 
 	private readonly requestSave = debounce(() => void this.save(), 1000, true);
 
@@ -47,6 +54,9 @@ export default class ApolloPlugin extends Plugin {
 		this.settings = { ...DEFAULT_SETTINGS, ...settings };
 		// An icon since dropped from the list falls back to the default.
 		if (!(this.settings.icon in APOLLO_ICONS)) this.settings.icon = DEFAULT_SETTINGS.icon;
+		// Workflows saved without an ID get one now, and keep it, so their commands' hotkeys stick.
+		this.settings.workflows = (settings.workflows ?? []).map(loadWorkflow);
+		if (settings.workflows?.some((w) => !w.id)) this.requestSave();
 		this.store = new SessionStore(
 			() => this.vaultPath(),
 			{ pinned: sessionMeta?.pinned ?? [], forkedFrom: sessionMeta?.forkedFrom ?? {} },
@@ -61,7 +71,8 @@ export default class ApolloPlugin extends Plugin {
 			this.catalogue.close();
 			this.requestSave.run();
 		});
-		this.addSettingTab(new ApolloSettingTab(this.app, this));
+		this.settingTab = new ApolloSettingTab(this.app, this);
+		this.addSettingTab(this.settingTab);
 
 		this.registerView(CHAT_VIEW_TYPE, (leaf) => new ChatView(leaf, this));
 		this.registerView(SESSION_LIST_VIEW_TYPE, (leaf) => new SessionListView(leaf, this));
@@ -151,6 +162,62 @@ export default class ApolloPlugin extends Plugin {
 				return true;
 			},
 		});
+		this.registerWorkflowCommands();
+	}
+
+	/**
+	 * One command per workflow, named after it (WF-4). The ID is the
+	 * workflow's, so a hotkey survives a rename. Called again whenever
+	 * workflows change.
+	 */
+	registerWorkflowCommands(): void {
+		for (const id of this.workflowCommandIds) this.removeCommand(id);
+		this.workflowCommandIds = this.settings.workflows.map((workflow) => {
+			// removeCommand takes the ID without the plugin's prefix, which addCommand adds.
+			const id = `workflow-${workflow.id}`;
+			this.addCommand({
+				id,
+				name: workflowName(workflow),
+				icon: "workflow",
+				checkCallback: (checking) => {
+					if (!isRunnable(workflow)) return false;
+					if (!checking) void this.runWorkflowFromCommand(workflow);
+					return true;
+				},
+			});
+			return id;
+		});
+	}
+
+	/**
+	 * Adds a workflow, or replaces the saved one with its ID (WF-6). The saved
+	 * object is updated rather than swapped, because an open settings page
+	 * edits that object.
+	 */
+	async saveWorkflow(workflow: Workflow): Promise<void> {
+		const saved = this.settings.workflows.find((w) => w.id === workflow.id);
+		if (saved) Object.assign(saved, workflow);
+		else this.settings.workflows.push(workflow);
+		this.registerWorkflowCommands();
+		// Settings keeps the list it last built, even across closing and reopening.
+		this.settingTab.update();
+		await this.save();
+	}
+
+	/**
+	 * Runs a workflow from its command. One that uses `{{file}}` always asks
+	 * which file, with the active note first, then the rest of the open notes,
+	 * so Enter takes the note you're on (WF-4).
+	 */
+	private async runWorkflowFromCommand(workflow: Workflow): Promise<void> {
+		if (!usesFile(workflow)) {
+			await this.runWorkflow(workflow, null);
+			return;
+		}
+		const active = this.app.workspace.getActiveFile();
+		const first = [...(active ? [active] : []), ...openFiles(this.app)];
+		const file = await pickFile(this.app, first, `Pick a file for ${workflowName(workflow)}`);
+		if (file) await this.runWorkflow(workflow, file);
 	}
 
 	/** A command that runs on the active chat and is unavailable without one. */
@@ -163,21 +230,63 @@ export default class ApolloPlugin extends Plugin {
 
 	private registerMenus(): void {
 		// CTX-3.
-		this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => this.addChatMenuItems(menu, [file])));
+		this.registerEvent(
+			this.app.workspace.on("file-menu", (menu, file) => {
+				this.addChatMenuItems(menu, [file]);
+				if (file instanceof TFile) this.addWorkflowItems(menu, file);
+			}),
+		);
 		this.registerEvent(this.app.workspace.on("files-menu", (menu, files) => this.addChatMenuItems(menu, files)));
 		this.registerEvent(
 			this.app.workspace.on("editor-menu", (menu, editor, info) => {
-				if (!info.file || !editor.somethingSelected()) return;
-				// The editor menu's "action" group comes after the clipboard items and is unused for selections.
-				menu.addItem((item) =>
-					item
-						.setSection("action")
-						.setTitle("Add selection to chat")
-						.setIcon(this.settings.icon)
-						.onClick(() => void this.addSelection(editor, info.file!)),
-				);
+				const file = info.file;
+				if (!file) return;
+				if (editor.somethingSelected()) {
+					// The editor menu's "action" group comes after the clipboard items and is unused for selections.
+					menu.addItem((item) =>
+						item
+							.setSection("action")
+							.setTitle("Add selection to chat")
+							.setIcon(this.settings.icon)
+							.onClick(() => void this.addSelection(editor, file)),
+					);
+				}
+				this.addWorkflowItems(menu, file);
 			}),
 		);
+	}
+
+	/**
+	 * Workflows switched on for menus, each an item of its own that runs on
+	 * the menu's file, in a section menus don't list, which puts them last,
+	 * below core's items (WF-3).
+	 */
+	private addWorkflowItems(menu: Menu, file: TFile): void {
+		for (const workflow of this.settings.workflows) {
+			if (!workflow.showInMenu || !isRunnable(workflow)) continue;
+			menu.addItem((item) =>
+				item
+					.setSection("apollo-workflows")
+					.setTitle(workflowName(workflow))
+					.setIcon("workflow")
+					.onClick(() => void this.runWorkflow(workflow, file)),
+			);
+		}
+	}
+
+	/**
+	 * Opens a new chat with a workflow's prompt for `file`, and sends it, or
+	 * leaves it in the input with a space after it, ready for the rest (WF-3, WF-5).
+	 */
+	private async runWorkflow(workflow: Workflow, file: TFile | null): Promise<void> {
+		const prompt = workflowPrompt(workflow, file, this.settings.referenceFormat);
+		if (!workflow.send) {
+			await this.openChat({ draft: `${prompt} ` });
+			return;
+		}
+		const leaf = await this.openChat();
+		await leaf.loadIfDeferred();
+		if (leaf.view instanceof ChatView) leaf.view.run(prompt);
 	}
 
 	private registerEmptyTabActions(): void {

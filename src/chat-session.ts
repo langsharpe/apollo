@@ -139,6 +139,8 @@ export class ChatSession implements ChatConfig {
 					disabled: settings.disabledObsidianTools,
 					present: (path, req) => this.presenter.present(path, req),
 					presentationPath: () => this.presenter.presentationPath(),
+					workflows: () => settings.workflows,
+					saveWorkflow: (workflow) => this.plugin.saveWorkflow(workflow),
 				})
 			: null;
 		const options = buildOptions(settings, env, vaultPath, {
