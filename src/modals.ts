@@ -1,4 +1,4 @@
-import { Modal, Setting, SuggestModal, type App } from "obsidian";
+import { FuzzySuggestModal, Modal, Setting, SuggestModal, type App, type TFile } from "obsidian";
 
 /** Asks for a line of text. Resolves with the trimmed text, or null if cancelled or empty. */
 export function promptText(app: App, title: string, value: string, cta: string): Promise<string | null> {
@@ -75,6 +75,35 @@ export function pickOne(app: App, options: PickOption[], placeholder: string): P
 			override onClose(): void {
 				super.onClose();
 				// onChooseSuggestion runs after close, so resolve on the next tick.
+				window.setTimeout(() => resolve(picked), 0);
+			}
+		})(app);
+		modal.setPlaceholder(placeholder);
+		modal.open();
+	});
+}
+
+/**
+ * Asks the user to pick a vault file: `first` at the top, then the rest, most
+ * recently changed first. Resolves with it, or null if dismissed.
+ */
+export function pickFile(app: App, first: TFile[], placeholder: string): Promise<TFile | null> {
+	return new Promise((resolve) => {
+		let picked: TFile | null = null;
+		const modal = new (class extends FuzzySuggestModal<TFile> {
+			override getItems(): TFile[] {
+				const rest = app.vault.getFiles().sort((a, b) => b.stat.mtime - a.stat.mtime);
+				return [...new Set([...first, ...rest])];
+			}
+			override getItemText(file: TFile): string {
+				return file.path;
+			}
+			override onChooseItem(file: TFile): void {
+				picked = file;
+			}
+			override onClose(): void {
+				super.onClose();
+				// onChooseItem runs after close, so resolve on the next tick.
 				window.setTimeout(() => resolve(picked), 0);
 			}
 		})(app);

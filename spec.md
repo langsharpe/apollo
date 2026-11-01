@@ -94,6 +94,18 @@ This replaces copying paths into chat by hand.
 | CTX-10 | Paths in assistant output and tool calls render as clickable links that open the file (or reveal the folder). |
 | CTX-11 | URLs and `[[wikilinks]]` in a sent message are links: URLs open in the browser, wikilinks open the note as Obsidian does (unresolved ones are dimmed and create the note). |
 
+### 4.3a Workflows
+
+A workflow is a saved prompt that starts a new chat, so a routine task (a skill, a review, a summary) is one command or click away, on the current note or not.
+
+| ID | Requirement |
+|---|---|
+| WF-1 | **Setting.** A list of workflows, each a name, a prompt, a *Send immediately* switch (default on) and a *Show in menu* switch (default on), added, edited, reordered and deleted in Apollo's settings. Default empty. Each has a stable ID, so its command keeps its hotkey across renames. |
+| WF-2 | **File placeholder.** `{{file}}` is optional and becomes a file's path, written as CTX-8 says. A prompt is otherwise used as written, and one without it doesn't involve a file. A prompt can start with `/skill-name` to run a skill (SLS-6). |
+| WF-3 | **Menus.** Workflows with *Show in menu* on are items of their own, after core's items, when you right-click in a note (`editor-menu`) and in a file's menu (`file-menu`: the explorer, tab and ⋯ menus). No submenu. Choosing one runs it on that file, without asking, in a new chat opened where *Open new chats in* says. |
+| WF-4 | **Commands.** Every workflow, shown in menus or not, is a command named after it, so it can have a hotkey. If it uses `{{file}}`, the command always asks for a file with a fuzzy picker: the active note first, then the other open notes, then the rest by last change. Dismissing the picker runs nothing. A workflow without `{{file}}` runs at once. |
+| WF-5 | **Send or draft.** With *Send immediately* on, the prompt is sent. Off, the new chat opens with the prompt in the input and the caret after it, nothing is sent, and you finish it there, such as `/skill-name` waiting for its argument. |
+
 ### 4.4 System prompt modes
 
 Setting: **Prompt mode**, per vault, overridable per chat before the first message.
@@ -248,6 +260,7 @@ The vault currently has little frontmatter, so the emphasis is on tools that let
 | Strict MCP | Vault | Off |
 | Skills folder / mode | Vault | Empty / Linked |
 | Reference insertion format | Vault | Plain path |
+| Workflows | Vault | Empty |
 | Default permission mode | Vault | Ask (options: Ask, Accept edits, Plan, Auto) |
 | New chat in current pane hotkey | Device | `Mod+Alt+N` |
 | Idle process timeout | Device | 10 min |

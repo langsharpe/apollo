@@ -1,11 +1,11 @@
 import { homedir } from "node:os";
-import { Menu, TFile, TFolder, prepareFuzzySearch, renderResults, setIcon, type App, type Component, type SearchResult, type TAbstractFile } from "obsidian";
+import { Menu, TFolder, prepareFuzzySearch, renderResults, setIcon, type App, type Component, type SearchResult, type TAbstractFile } from "obsidian";
 import { sourceLabel, type CatalogueEntry } from "./catalogue";
 import { truncate } from "./format";
 import { InputMenu, type ChooseHow, type MenuRow } from "./input-menu";
 import type ApolloPlugin from "./main";
 import { draggedItem } from "./obsidian-internals";
-import { isInSidebar, leafFilePath } from "./workspace";
+import { openFiles } from "./workspace";
 import { findReferences, formatReference, isAbsolutePath, vaultRelative } from "./references";
 
 export interface ChatInputHandlers {
@@ -127,19 +127,7 @@ export class ChatInput {
 
 	/** Menu of open notes, for one-click insertion (CTX-7). */
 	showOpenNotes(evt: MouseEvent): void {
-		const files: TFile[] = [];
-		const seen = new Set<string>();
-		const { workspace } = this.app;
-		workspace.iterateAllLeaves((leaf) => {
-			// Sidebar panels such as backlinks name a file too, but aren't open notes.
-			if (isInSidebar(this.app, leaf)) return;
-			const path = leafFilePath(leaf);
-			const file = path ? this.app.vault.getFileByPath(path) : null;
-			if (file && !seen.has(file.path)) {
-				seen.add(file.path);
-				files.push(file);
-			}
-		});
+		const files = openFiles(this.app);
 		const menu = new Menu();
 		if (!files.length) {
 			menu.addItem((item) => item.setTitle("No open notes").setDisabled(true));

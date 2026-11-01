@@ -8,6 +8,18 @@ export function leafFilePath(leaf: WorkspaceLeaf): string | undefined {
 	return typeof saved === "string" ? saved : undefined;
 }
 
+/** The files open in tabs, each once. Sidebar panels such as backlinks name a file too, but aren't open notes. */
+export function openFiles(app: App): TFile[] {
+	const files = new Set<TFile>();
+	app.workspace.iterateAllLeaves((leaf) => {
+		if (isInSidebar(app, leaf)) return;
+		const path = leafFilePath(leaf);
+		const file = path ? app.vault.getFileByPath(path) : null;
+		if (file) files.add(file);
+	});
+	return [...files];
+}
+
 /** Whether the leaf is in the left or right sidebar. */
 export function isInSidebar(app: App, leaf: WorkspaceLeaf): boolean {
 	const root = leaf.getRoot();

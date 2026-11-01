@@ -325,6 +325,12 @@ export class ChatView extends ItemView {
 		this.input.insertBlock(text);
 	}
 
+	/** Sends `text` as though it were typed and sent, such as a workflow's prompt (WF-3). */
+	run(text: string): void {
+		this.input.value = text;
+		this.submit();
+	}
+
 	/** Shows a saved session's history; the next message resumes it (HIST-5). */
 	async loadSession(sessionId: string, title?: string, scroll?: number | null): Promise<void> {
 		this.reset(sessionId, title);
