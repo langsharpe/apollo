@@ -105,6 +105,7 @@ A workflow is a saved prompt that starts a new chat, so a routine task (a skill,
 | WF-3 | **Menus.** Workflows with *Show in menu* on are items of their own, after core's items, when you right-click in a note (`editor-menu`) and in a file's menu (`file-menu`: the explorer, tab and ⋯ menus). No submenu. Choosing one runs it on that file, without asking, in a new chat opened where *Open new chats in* says. |
 | WF-4 | **Commands.** Every workflow, shown in menus or not, is a command named after it, so it can have a hotkey. If it uses `{{file}}`, the command always asks for a file with a fuzzy picker: the active note first, then the other open notes, then the rest by last change. Dismissing the picker runs nothing. A workflow without `{{file}}` runs at once. |
 | WF-5 | **Send or draft.** With *Send immediately* on, the prompt is sent. Off, the new chat opens with the prompt in the input and the caret after it, nothing is sent, and you finish it there, such as `/skill-name` waiting for its argument. |
+| WF-6 | **From a chat.** Two Obsidian tools (§4.11) let Claude work on workflows when you ask: `workflow_list()`, read-only, and `workflow_save(id?, name?, prompt?, send?, showInMenu?)`, which follows the permission mode. Without an ID it creates a workflow; with one it changes only the fields passed. Both a name and a prompt are required, and a name another workflow has is refused. It's live at once as a command and in menus, and doesn't run. Deleting and reordering stay in settings. |
 
 ### 4.4 System prompt modes
 

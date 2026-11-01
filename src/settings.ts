@@ -292,7 +292,7 @@ export class ApolloSettingTab extends PluginSettingTab {
 				items: [
 					{
 						name: "Include Obsidian tools",
-						desc: "Gives Claude tools that use Obsidian's own API: links and backlinks, outlines, frontmatter and tag edits, link-safe moves, trash, and opening notes for you to look at. They run inside Obsidian, so there's no extra process. Read-only tools run without asking; the rest follow the chat's permission mode. Applies from a chat's next Claude Code process.",
+						desc: "Gives Claude tools that use Obsidian's own API: links and backlinks, outlines, frontmatter and tag edits, link-safe moves, trash, opening notes for you to look at, and saving workflows. They run inside Obsidian, so there's no extra process. Read-only tools run without asking; the rest follow the chat's permission mode. Applies from a chat's next Claude Code process.",
 						control: { type: "toggle", key: "obsidianTools" },
 					},
 					{

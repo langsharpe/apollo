@@ -12,11 +12,12 @@ import {
 	type TAbstractFile,
 } from "obsidian";
 import { z } from "zod";
-import { errorMessage, plural } from "./format";
+import { errorMessage, plural, truncate } from "./format";
 import { leafFilePath } from "./workspace";
 import { cliHandler, communityPlugin, internalPlugin, vaultConfig } from "./obsidian-internals";
 import type { PresentRequest } from "./presenter";
 import { quotePath, vaultRelative } from "./references";
+import { isRunnable, loadWorkflow, workflowName, workflowPreview, type Workflow } from "./workflows";
 
 /** The MCP server's name. Its tools reach Claude Code as `mcp__apollo__<tool>`. */
 export const VAULT_SERVER = "apollo";
@@ -32,6 +33,10 @@ export interface ToolHost {
 	present(path: string, req: PresentRequest): Promise<string>;
 	/** The note in this chat's presentation pane, if it has one. */
 	presentationPath(): string | null;
+	/** The workflows in settings (WF-6). */
+	workflows(): readonly Workflow[];
+	/** Adds a workflow, or replaces the saved one with its ID, and updates its command (WF-6). */
+	saveWorkflow(workflow: Workflow): Promise<void>;
 }
 
 export interface ToolInfo {
@@ -58,6 +63,8 @@ const TOOL_INFO = [
 	{ name: "vault_trash", summary: "Delete a note or folder the way Obsidian does, following your Deleted files setting.", readOnly: false },
 	{ name: "workspace_context", summary: "The active note, open tabs and the current editor selection.", readOnly: true },
 	{ name: "workspace_present", summary: "Open a note for you to look at, beside the chat.", readOnly: true },
+	{ name: "workflow_list", summary: "Your saved workflows, so Claude can see them before changing one.", readOnly: true },
+	{ name: "workflow_save", summary: "Create a workflow, or change a saved one.", readOnly: false },
 	{ name: "dataview_query", summary: "Run a Dataview (DQL) query.", readOnly: true, requires: "Dataview", available: (app) => !!dataviewApi(app) },
 	{
 		name: "template_create",
@@ -86,6 +93,7 @@ const INSTRUCTIONS = [
 	"To rename or move notes prefer vault_move over mv, since it updates links to them. To delete prefer vault_trash over rm, since it follows the user's trash setting.",
 	"To change properties or tags prefer vault_frontmatter and vault_tags over editing YAML by hand.",
 	"Use workspace_present to show the user a note you want them to look at.",
+	"A workflow here is one of Apollo's saved prompts. To make or change one use workflow_list and workflow_save, not a skill or Apollo's data.json.",
 ].join(" ");
 
 /** A chat's MCP server and the full names of its read-only tools. */
@@ -429,6 +437,56 @@ function toolDefinitions(host: ToolHost) {
 			},
 			handle(async ({ path, heading, line, placement }) => text(await host.present(files.file(path).path, { heading, line, placement }))),
 			ro("Show note"),
+		),
+
+		workflow_list: tool(
+			"workflow_list",
+			"Lists the user's Apollo workflows: saved prompts that each start a new chat from a command or a note's menu. Gives each one's id and fields, for workflow_save.",
+			{},
+			handle(async () => json({ workflows: host.workflows() })),
+			ro("List workflows"),
+		),
+
+		workflow_save: tool(
+			"workflow_save",
+			"Creates an Apollo workflow, or changes a saved one if given its id from workflow_list. Only the fields you pass change. It's live at once as a command, and in note menus with showInMenu. This saves the workflow but doesn't run it. Use it when the user asks for a workflow, not on your own initiative. To delete one, the user goes to Apollo's settings.",
+			{
+				id: z.string().optional().describe("ID of the workflow to change. Leave it out to create one."),
+				name: z.string().optional().describe("What the menu and the command palette show. Required to create one."),
+				prompt: z
+					.string()
+					.optional()
+					.describe("The prompt a new chat gets. Required to create one. {{file}} becomes the path of a file chosen when it runs; leave it out if the workflow isn't about a file. It can start with /skill-name to run a skill."),
+				send: z.boolean().optional().describe("Send the prompt as soon as it runs. False leaves it in the new chat's input for the user to finish. Default true."),
+				showInMenu: z.boolean().optional().describe("List it in note menus as well as the command palette. Default true."),
+			},
+			handle(async ({ id, name, prompt, send, showInMenu }) => {
+				const workflows = host.workflows();
+				const before = id ? workflows.find((w) => w.id === id) : undefined;
+				if (id && !before) throw new ToolError(`No workflow has the ID ${id}. workflow_list gives the IDs.`);
+				const after = loadWorkflow({ ...before });
+				after.name = name ?? after.name;
+				after.prompt = prompt ?? after.prompt;
+				after.send = send ?? after.send;
+				after.showInMenu = showInMenu ?? after.showInMenu;
+				if (!after.name.trim()) throw new ToolError("Give the workflow a name.");
+				if (!isRunnable(after)) throw new ToolError("Give the workflow a prompt.");
+				const title = workflowName(after);
+				// A second workflow of the same name is more likely a missed ID than a wish for two commands that look alike.
+				const taken = name === undefined ? undefined : workflows.find((w) => w.id !== after.id && workflowName(w).toLowerCase() === title.toLowerCase());
+				if (taken) throw new ToolError(`There's already a workflow called ${workflowName(taken)}, with the ID ${taken.id}. Pass that ID to change it, or use another name.`);
+				if (!before) {
+					await host.saveWorkflow(after);
+					return text(`Created workflow “${title}”: ${workflowPreview(after)}`);
+				}
+				const fields = ["name", "prompt", "send", "showInMenu"] as const;
+				const brief = (value: string | boolean) => (typeof value === "string" ? truncate(value.trim().replace(/\s+/g, " "), 80) : show(value));
+				const changes = fields.filter((key) => before[key] !== after[key]).map((key) => `${key}: ${brief(before[key])} → ${brief(after[key])}`);
+				if (!changes.length) return text(`No changes: workflow “${title}” already matches.`);
+				await host.saveWorkflow(after);
+				return text(`Workflow “${title}”:\n${changes.join("\n")}`);
+			}),
+			rw("Save workflow"),
 		),
 
 		dataview_query: tool(

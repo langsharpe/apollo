@@ -45,6 +45,8 @@ export default class ApolloPlugin extends Plugin {
 	/** The "New Apollo chat" ribbon button, which shows the icon setting. */
 	private ribbonEl: HTMLElement | null = null;
 
+	private settingTab!: ApolloSettingTab;
+
 	private readonly requestSave = debounce(() => void this.save(), 1000, true);
 
 	override async onload(): Promise<void> {
@@ -69,7 +71,8 @@ export default class ApolloPlugin extends Plugin {
 			this.catalogue.close();
 			this.requestSave.run();
 		});
-		this.addSettingTab(new ApolloSettingTab(this.app, this));
+		this.settingTab = new ApolloSettingTab(this.app, this);
+		this.addSettingTab(this.settingTab);
 
 		this.registerView(CHAT_VIEW_TYPE, (leaf) => new ChatView(leaf, this));
 		this.registerView(SESSION_LIST_VIEW_TYPE, (leaf) => new SessionListView(leaf, this));
@@ -184,6 +187,21 @@ export default class ApolloPlugin extends Plugin {
 			});
 			return id;
 		});
+	}
+
+	/**
+	 * Adds a workflow, or replaces the saved one with its ID (WF-6). The saved
+	 * object is updated rather than swapped, because an open settings page
+	 * edits that object.
+	 */
+	async saveWorkflow(workflow: Workflow): Promise<void> {
+		const saved = this.settings.workflows.find((w) => w.id === workflow.id);
+		if (saved) Object.assign(saved, workflow);
+		else this.settings.workflows.push(workflow);
+		this.registerWorkflowCommands();
+		// Settings keeps the list it last built, even across closing and reopening.
+		this.settingTab.update();
+		await this.save();
 	}
 
 	/**
