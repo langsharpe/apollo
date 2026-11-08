@@ -40,9 +40,9 @@ function quietAfter(kind: Step["kind"] | undefined): number {
 }
 
 const RETRY_REASONS: Partial<Record<SDKAPIRetryMessage["error"], string>> = {
-	overloaded: "the API is overloaded",
-	rate_limit: "rate limited",
-	server_error: "server error",
+	overloaded: "The API is overloaded",
+	rate_limit: "Rate limited",
+	server_error: "The API had a server error",
 };
 
 /**
@@ -131,7 +131,7 @@ export class ProgressLine {
 	/** An API request failed and will be retried; null once output flows again. */
 	setRetry(msg: SDKAPIRetryMessage | null): void {
 		if (!msg && !this.retryText) return;
-		this.retryText = msg ? `Retrying: ${RETRY_REASONS[msg.error] ?? (msg.error_status ? `API error ${msg.error_status}` : "connection error")} (attempt ${msg.attempt} of ${msg.max_retries})` : null;
+		this.retryText = msg ? `${RETRY_REASONS[msg.error] ?? (msg.error_status ? `API error ${msg.error_status}` : "Connection error")}. Retrying (attempt ${msg.attempt} of ${msg.max_retries})…` : null;
 		this.refresh();
 	}
 
@@ -155,7 +155,7 @@ export class ProgressLine {
 		else if (this.inTurn) {
 			label = step?.label ?? "Working…";
 			if (step && now - step.since >= SHOW_ELAPSED_AFTER) label += ` for ${formatDuration(now - step.since)}`;
-		} else label = `Waiting on ${tasks.length === 1 ? "an agent" : `${tasks.length} agents`}`;
+		} else label = `Waiting for ${tasks.length === 1 ? "an agent" : `${tasks.length} agents`}`;
 
 		// Silent: nothing from Claude Code for longer than this step allows.
 		const quiet = now - this.lastEvent;

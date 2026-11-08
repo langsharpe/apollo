@@ -62,7 +62,7 @@ export class ChatInput {
 		this.warningEl.hide();
 		const box = (this.boxEl = parent.createDiv({ cls: "apollo-input-box" }));
 		this.backdropEl = box.createDiv({ cls: "apollo-input-backdrop", attr: { "aria-hidden": "true" } });
-		this.el = box.createEl("textarea", { attr: { placeholder: "Ask Claude…  (@ for files, / for commands, Enter to send)", rows: "3" } });
+		this.el = box.createEl("textarea", { attr: { placeholder: "Ask Claude…  @ for files, / for commands", rows: "3" } });
 		this.slashMenu = new InputMenu(box, (entry, how) => this.chooseCommand(entry, how), "apollo-slash-menu");
 		this.fileMenu = new InputMenu(box, (file, how) => this.chooseFile(file, how), "apollo-file-menu");
 
@@ -112,8 +112,7 @@ export class ChatInput {
 	/** Inserts references at the caret (CTX-2 to CTX-4, CTX-7). */
 	insertReferences(files: TAbstractFile[]): void {
 		if (!files.length) return;
-		const format = this.plugin.settings.referenceFormat;
-		this.insertAtCaret(files.map((f) => formatReference(f, format)).join(" "), true);
+		this.insertAtCaret(files.map(formatReference).join(" "), true);
 	}
 
 	/** Inserts a block of text on its own lines, e.g. a quoted selection (CTX-5). */
@@ -325,7 +324,7 @@ export class ChatInput {
 			this.replaceRange(token.from, token.to, `@${file.path}/`);
 			return;
 		}
-		const ref = formatReference(file, this.plugin.settings.referenceFormat);
+		const ref = formatReference(file);
 		const after = this.el.value.slice(token.to);
 		this.replaceRange(token.from, token.to, /^\s/.test(after) ? ref : `${ref} `);
 		this.closeMenus();
@@ -349,10 +348,9 @@ export class ChatInput {
 	}
 
 	private insertPaths(paths: string[]): void {
-		const format = this.plugin.settings.referenceFormat;
 		const parts = paths.map((p) => {
 			const file = this.vaultFileAt(p);
-			if (file) return formatReference(file, format);
+			if (file) return formatReference(file);
 			this.outside.add(p);
 			return p;
 		});
@@ -493,7 +491,7 @@ export class ChatInput {
 		if (outside.length) {
 			setIcon(this.warningEl.createSpan({ cls: "apollo-input-warning-icon" }), "alert-triangle");
 			this.warningEl.createSpan({
-				text: `Outside the vault, so Claude may need permission to read it: ${outside.join(", ")}`,
+				text: `Outside the vault. Claude may need permission to read: ${outside.join(", ")}`,
 			});
 		}
 	}

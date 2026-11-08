@@ -89,7 +89,7 @@ This replaces copying paths into chat by hand.
 | CTX-5 | **Selection command.** *Add selection to chat* inserts `path:L10-L24` plus the selected text as a quoted block. |
 | CTX-6 | **Paste normalisation.** Pasting an absolute path inside the vault converts it to a vault-relative reference chip. Paths outside the vault stay as text, with a warning icon. |
 | CTX-7 | **Open tabs shortcut.** A button lists currently open notes for one-click insertion. |
-| CTX-8 | **Insertion format** (setting): `@relative/path.md` (Claude Code @-mention, contents attached) or plain `relative/path.md` (path only, agent reads it if needed). Default: plain path, since it's cheaper and lets the agent decide. |
+| CTX-8 | **Insertion format**: plain `relative/path.md` (path only, agent reads it if needed), since it's cheaper and lets the agent decide. There is no setting for `@`-mentions. |
 | CTX-9 | Chips are visible in the sent message and clickable to open the file. |
 | CTX-10 | Paths in assistant output and tool calls render as clickable links that open the file (or reveal the folder). |
 | CTX-11 | URLs and `[[wikilinks]]` in a sent message are links: URLs open in the browser, wikilinks open the note as Obsidian does (unresolved ones are dimmed and create the note). |
@@ -230,10 +230,10 @@ The vault currently has little frontmatter, so the emphasis is on tools that let
 | OBS-4 | **`vault_frontmatter(path, set?, remove?)`**: structured property edits via `fileManager.processFrontMatter()`, so YAML is always valid and formatting is Obsidian's. The primary tool for building up metadata. |
 | OBS-5 | **`vault_tags(path, add?, remove?)`**: add or remove tags in frontmatter `tags`, normalised to Obsidian's tag rules. |
 | OBS-6 | **`vault_query(tags?, folder?, frontmatter?, linksTo?)`**: find notes by metadata and links. Returns paths only. Reports how many notes lack metadata so the agent knows when to fall back to Grep. |
-| OBS-7 | **`vault_move(from, to)`**: rename or move via `fileManager.renameFile()`, updating links per the user's Obsidian settings. |
+| OBS-7 | **`vault_move(from, to)`**: rename or move via `fileManager.renameFile()` when the user's "Automatically update internal links" setting is on. When it is off, `renameFile` opens a blocking modal, so it renames with `vault.rename()` instead and tells the agent which notes still link to the old name. |
 | OBS-8 | **`vault_trash(path)`**: delete via `fileManager.trashFile()`, respecting the user's trash setting. |
 | OBS-9 | **`workspace_context()`**: active note, open tabs, current editor selection. |
-| OBS-10 | **Optional bridges**, each shown only if the plugin is installed: Dataview (DQL query), Templater or core Templates (create from template), Daily Notes (today's note path), Bases. |
+| OBS-10 | **Optional bridges**, each shown only if the plugin is installed: Templater or core Templates (create from template), Daily Notes (today's note path), Bases. |
 | OBS-11 | **No blocking of shell equivalents.** `mv` and `rm` via Bash remain allowed and are governed by the permission mode (Auto by default). Preference for `vault_move` and `vault_trash` is expressed as guidance in the Apollo output style, not as deny rules. |
 | OBS-12 | **Loading**: `vault_links`, `vault_frontmatter` and `vault_move` marked `alwaysLoad` so they don't sit behind tool search; the rest are deferred. |
 | OBS-13 | Tool calls render like built-in ones (RND-2), and structural changes (move, trash, frontmatter) show a before/after summary. |
@@ -241,7 +241,7 @@ The vault currently has little frontmatter, so the emphasis is on tools that let
 | OBS-15 | **Placement algorithm** for `auto`, evaluated against the leaf hosting the calling chat (the plugin maps session ID to leaf): (1) if the note is already open in any leaf, reveal that leaf and scroll, never duplicate; (2) else reuse this chat's **presentation pane**, a leaf Apollo opened for this chat earlier, replacing its file so repeated presents don't pile up splits; (3) else use the most recently active unpinned markdown leaf in the main area that isn't a chat, opening as a new tab in its tab group; (4) else split the chat leaf side by side (`createLeafBySplit(chatLeaf, 'vertical')`) and mark the new leaf as this chat's presentation pane. If the chat lives in the sidebar, steps 3 and 4 target the main area's active tab group. Pinned leaves are never replaced. |
 | OBS-16 | **No focus stealing.** Opens with `active: false`, so the cursor stays in the chat input. A setting allows focusing the note instead. |
 | OBS-17 | **Presentation pane is visible as such.** Its tab shows a small Apollo marker; closing it simply clears the association, and the next present re-runs the algorithm. Pinning it in Obsidian keeps it out of reuse. |
-| OBS-18 | **Rate limit**: at most N presents per turn (setting, default 3); extra calls return a message telling the agent to list the remaining files as links instead. |
+| OBS-18 | **Rate limit**: at most 3 presents per turn (fixed); extra calls return a message telling the agent to list the remaining files as links instead. |
 | OBS-19 | **Auto-present** setting (default off): automatically present notes the agent creates with Write, without a tool call. Uses the same algorithm and rate limit. |
 
 ## 5. Settings summary
@@ -260,19 +260,17 @@ The vault currently has little frontmatter, so the emphasis is on tools that let
 | MCP deny list | Vault | Empty |
 | Strict MCP | Vault | Off |
 | Skills folder / mode | Vault | Empty / Linked |
-| Reference insertion format | Vault | Plain path |
 | Workflows | Vault | Empty |
 | Default permission mode | Vault | Ask (options: Ask, Accept edits, Plan, Auto) |
 | New chat in current pane hotkey | Device | `Mod+Alt+N` |
-| Idle process timeout | Device | 10 min |
+| Idle timeout | Device | 10 min |
 | Max running processes | Device | 4 |
 | Default model | Vault | Opus (options: Opus, Sonnet, Fable, Haiku, labelled with their current versions) |
 | Default effort | Vault | Default (the model's own level; options: Low, Medium, High, Extra high, Max) |
 | Include Obsidian tools | Vault | On (per-tool toggles) |
-| Present: default placement | Vault | Auto |
-| Present: focus the note | Vault | Off (focus stays in chat) |
-| Present: max per turn | Vault | 3 |
-| Present: auto-present new notes | Vault | Off |
+| Note placement | Vault | Auto |
+| Focus opened notes | Vault | Off (focus stays in chat) |
+| Open new notes | Vault | Off |
 | Change awareness | Vault | On (once shipped) |
 | Change awareness: include Grep/Glob hits | Vault | Off |
 | Change awareness: per-turn budget | Vault | ~2k tokens |

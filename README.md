@@ -31,7 +31,7 @@ obsidian vault=ApolloTest dev:errors
 
 Run **Apollo: New chat** (or click the Apollo ribbon icon, or **New chat** in an empty tab) to open a chat. **Open new chats in** (settings) picks a new tab, a split right or down, or the right sidebar. **Icon** (settings) picks Apollo's icon for the ribbon, chat tabs and menus: a chat bot (the default), a speech bubble, a sun, an orbit or sparkles. **Apollo: New chat in current pane** (`Mod+Alt+N`, or `/new` in the input) starts a fresh session in the focused chat, or opens a chat in the focused empty tab. Other commands: *New chat in split*, *Close chat*, *Focus next chat*, *Focus previous chat*, *Open chat list*. Apollo finds `claude` through your login shell; to override, set **Claude CLI path** in settings.
 
-Each chat keeps one Claude Code process running between turns, and stops it after the **Idle process timeout** (10 minutes by default). The next message resumes the session. Open chats, their drafts and scroll positions come back when Obsidian restarts. With **Readable line length** (Settings → Editor) on, a chat in a wide pane keeps its transcript and input to your theme's line width, like a note.
+Each chat keeps one Claude Code process running between turns, and stops it after the **Idle timeout** (10 minutes by default). The next message resumes the session. Open chats, their drafts and scroll positions come back when Obsidian restarts. With **Readable line length** (Settings → Editor) on, a chat in a wide pane keeps its transcript and input to your theme's line width, like a note.
 
 ### Model, effort and mode
 
@@ -63,7 +63,7 @@ A message you send scrolls to the top of the chat, so Claude's reply reads from 
 
 ### Context and references
 
-Type `@` in the input to pick a file or folder, or drag one in from the file explorer, a tab or Finder. You can also right-click it and choose *Add to chat*, run *Add current note to chat* (`Mod+Shift+L`), or select text and run *Add selection to chat*. The toolbar's files button lists open notes. Pasting an absolute path inside the vault turns it into a vault-relative reference. References go in as plain paths by default; set **Reference format** to *@-mention* to attach file contents instead. Paths in Claude's replies and tool calls are clickable. In your sent messages, references, URLs and `[[wikilinks]]` are links too.
+Type `@` in the input to pick a file or folder, or drag one in from the file explorer, a tab or Finder. You can also right-click it and choose *Add to chat*, run *Add current note to chat* (`Mod+Shift+L`), or select text and run *Add selection to chat*. The toolbar's files button lists open notes. Pasting an absolute path inside the vault turns it into a vault-relative reference. References go in as plain paths, which Claude reads only if it needs to. Paths in Claude's replies and tool calls are clickable. In your sent messages, references, URLs and `[[wikilinks]]` are links too.
 
 ### Slash commands
 
@@ -71,7 +71,7 @@ Type `/` to open the slash menu: Apollo's own commands (`/new`, `/clear`, `/fork
 
 ### Workflows
 
-A workflow is a saved prompt that starts a new chat. Add them under **Workflows** in Apollo's settings. Give each a name and a prompt, which can start with `/skill-name` to run a skill. Put `{{file}}` where a file's path should go (written as **Reference format** says), or leave it out if the workflow isn't about a file. A prompt is otherwise used as written.
+A workflow is a saved prompt that starts a new chat. Add them under **Workflows** in Apollo's settings. Give each a name and a prompt, which can start with `/skill-name` to run a skill. Put `{{file}}` where a file's path should go, or leave it out if the workflow isn't about a file. A prompt is otherwise used as written.
 
 **Send immediately** decides what happens next. On, the prompt goes straight away, so `/summarize {{file}}` runs on the file. Off, the chat opens with the prompt in the input and the cursor after it, so `/brief1on1` is waiting for you to type a name and press Enter.
 
@@ -81,7 +81,7 @@ You can also ask Claude to make or change a workflow from a chat. It reads your 
 
 ### Obsidian tools
 
-Claude also gets **Obsidian tools** that work through Obsidian's own API, inside the plugin: `vault_links` (links, backlinks and unresolved links), `vault_outline`, `vault_frontmatter` and `vault_tags` (property edits written by Obsidian), `vault_query` (find notes by tags, folder, properties and links), `vault_move` (renames that update links), `vault_trash` (follows your Deleted files setting), `workspace_context` (active note, open tabs, selection) `workflow_list` and `workflow_save` (your [workflows](#workflows)) and `workspace_present`, which opens a note beside the chat without taking focus. Repeated presents reuse one pane, marked with Apollo's icon on its tab; pin it to keep it. Bridges to Dataview, Templater or core Templates, Daily notes and Bases appear when those are enabled. Read-only tools run without asking; the rest follow the permission mode. Moves, trashes and property edits show a before/after summary in the chat. Settings → Obsidian tools turns them off, individually or all at once, and sets where presented notes open, how many per turn, and whether notes Claude creates open automatically.
+Claude also gets **Obsidian tools** that work through Obsidian's own API, inside the plugin: `vault_links` (links, backlinks and unresolved links), `vault_outline`, `vault_frontmatter` and `vault_tags` (property edits written by Obsidian), `vault_query` (find notes by tags, folder, properties and links), `vault_move` (renames that update links, or says which notes still link to the old name when Obsidian's "Automatically update internal links" is off), `vault_trash` (follows your Deleted files setting), `workspace_context` (active note, open tabs, selection) `workflow_list` and `workflow_save` (your [workflows](#workflows)) and `workspace_present`, which opens a note beside the chat without taking focus. Repeated presents reuse one pane, marked with Apollo's icon on its tab; pin it to keep it. Bridges to Templater or core Templates, Daily notes and Bases appear when those are enabled. Read-only tools run without asking; the rest follow the permission mode. Moves, trashes and property edits show a before/after summary in the chat. Settings → Obsidian tools turns them off, individually or all at once, and sets where presented notes open, how many per turn, and whether notes Claude creates open automatically.
 
 ### Bundling
 

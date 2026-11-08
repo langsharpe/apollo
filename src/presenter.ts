@@ -4,6 +4,9 @@ import { isInSidebar, leafFilePath } from "./workspace";
 import { indexInTabGroup, leafActiveTime, tabHeaderEl } from "./obsidian-internals";
 import type { ApolloSettings, PresentPlacement } from "./settings";
 
+/** Notes Claude can open in one turn (OBS-18). */
+const MAX_PRESENTS_PER_TURN = 3;
+
 export interface PresentRequest {
 	heading?: string;
 	line?: number;
@@ -52,7 +55,7 @@ export class Presenter {
 		const file = this.app.vault.getFileByPath(path);
 		if (!file) throw new Error(`No file at ${path} in the vault.`);
 		this.seq++;
-		const max = this.settings().presentMaxPerTurn;
+		const max = MAX_PRESENTS_PER_TURN;
 		if (this.count >= max) {
 			return `Not opened: already showed ${plural(max, "note")} this turn, the limit set in Apollo. List ${file.path} and any other notes as links in your reply instead.`;
 		}
@@ -234,7 +237,7 @@ export class Presenter {
 		header.addClass("apollo-presentation");
 		this.marker = createSpan({ cls: "apollo-presentation-marker" });
 		setIcon(this.marker, this.settings().icon);
-		setTooltip(this.marker, `Apollo shows notes for “${this.chatTitle()}” here. Pin the tab to keep it.`);
+		setTooltip(this.marker, `Notes from “${this.chatTitle()}” open here. Pin the tab to keep it.`);
 		const title = header.querySelector(".workspace-tab-header-inner-title");
 		if (title) title.after(this.marker);
 		else header.appendChild(this.marker);

@@ -1,6 +1,5 @@
 import { Keymap, TFile, TFolder, normalizePath, setIcon, type App, type PaneType, type TAbstractFile, type WorkspaceLeaf } from "obsidian";
 import { internalPlugin } from "./obsidian-internals";
-import type { ReferenceFormat } from "./settings";
 
 /** A file or folder reference found in text. */
 export interface Reference {
@@ -20,14 +19,14 @@ export function quotePath(path: string): string {
 }
 
 /**
- * How a file or folder is written into a message (CTX-8). Folders end in `/`.
- * Paths with spaces are quoted, which Claude Code's @-mentions understand
- * (backslash escapes don't work; see docs/m3-findings.md).
+ * How a file or folder is written into a message (CTX-8): a plain path, so
+ * Claude reads it only if it needs to. Folders end in `/`. Paths with spaces
+ * are quoted, which Claude Code's @-mentions understand (backslash escapes
+ * don't work; see docs/m3-findings.md).
  */
-export function formatReference(file: TAbstractFile, format: ReferenceFormat): string {
+export function formatReference(file: TAbstractFile): string {
 	const path = file instanceof TFolder ? `${file.path}/` : file.path;
-	const quoted = quotePath(path);
-	return format === "mention" ? `@${quoted}` : quoted;
+	return quotePath(path);
 }
 
 /** A selection as `path:L10-L24` and the selected text as a quote (CTX-5). */

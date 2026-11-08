@@ -16,14 +16,6 @@ export const CHAT_PLACEMENTS = {
 
 export type ChatPlacement = keyof typeof CHAT_PLACEMENTS;
 
-/** How file and folder references are written into the input (CTX-8). */
-export const REFERENCE_FORMATS = {
-	plain: "Plain path (Claude reads it if needed)",
-	mention: "@-mention (contents attached)",
-} as const;
-
-export type ReferenceFormat = keyof typeof REFERENCE_FORMATS;
-
 /** Where workspace_present opens a note when the agent gives no hint (OBS-14). */
 export const PRESENT_PLACEMENTS = {
 	auto: "Auto",
@@ -62,7 +54,6 @@ export interface ApolloSettings {
 	openChatsIn: ChatPlacement;
 	/** Minutes an idle chat keeps its Claude Code process. 0 keeps it until the chat closes. */
 	idleTimeoutMinutes: number;
-	referenceFormat: ReferenceFormat;
 	/** Register Apollo's in-process MCP server of Obsidian tools (OBS-1). */
 	obsidianTools: boolean;
 	/** Obsidian tools turned off individually, by tool name. */
@@ -70,8 +61,6 @@ export interface ApolloSettings {
 	presentPlacement: PresentPlacement;
 	/** Focus a presented note instead of leaving focus where it was (OBS-16). */
 	presentFocus: boolean;
-	/** Presents allowed per turn (OBS-18). */
-	presentMaxPerTurn: number;
 	/** Present notes the agent creates with Write (OBS-19). */
 	autoPresent: boolean;
 	/** Show thinking and tool calls in chats that haven't been switched individually. */
@@ -89,12 +78,10 @@ export const DEFAULT_SETTINGS: ApolloSettings = {
 	outputStyle: "",
 	openChatsIn: "split-right",
 	idleTimeoutMinutes: 10,
-	referenceFormat: "plain",
 	obsidianTools: true,
 	disabledObsidianTools: [],
 	presentPlacement: "auto",
 	presentFocus: false,
-	presentMaxPerTurn: 3,
 	autoPresent: false,
 	showWork: false,
 	icon: "bot-message-square",
@@ -174,26 +161,17 @@ export class ApolloSettingTab extends PluginSettingTab {
 	override getSettingDefinitions(): SettingDefinitionItem<SettingKey>[] {
 		return [
 			{
-				name: "Claude CLI path",
-				desc: "Absolute path to the claude binary. Leave empty to auto-detect from your login shell.",
+				name: "Icon",
+				desc: "Used on the ribbon, chat tabs, the New chat button and Add to chat menus.",
 				control: {
-					type: "text",
-					key: "cliPath",
-					validate: (value) => (value && !value.startsWith("/") ? "Must be an absolute path." : undefined),
-				},
-			},
-			{
-				name: "Detect Claude CLI",
-				desc: "Show the path auto-detection finds.",
-				action: () => {
-					void resolveShellEnv().then(({ claudePath }) => {
-						new Notice(claudePath ? `Found claude at ${claudePath}` : "claude not found on login shell PATH.");
-					});
+					type: "dropdown",
+					key: "icon",
+					options: APOLLO_ICONS,
 				},
 			},
 			{
 				name: "Default permission mode",
-				desc: "Permission mode for new chats. Each chat can switch mode from its header. Auto needs a model that supports it; Haiku doesn't.",
+				desc: "How new chats handle permissions. Each chat can change it from its toolbar. Auto needs a model that supports it, which rules out Haiku.",
 				control: {
 					type: "dropdown",
 					key: "defaultPermissionMode",
@@ -202,7 +180,7 @@ export class ApolloSettingTab extends PluginSettingTab {
 			},
 			{
 				name: "Default model",
-				desc: "Model for new chats. Each chat can switch model from its toolbar, or use /model for older versions.",
+				desc: "Model for new chats. Change it per chat from the toolbar, or use /model for older versions.",
 				control: {
 					type: "dropdown",
 					key: "defaultModel",
@@ -211,7 +189,7 @@ export class ApolloSettingTab extends PluginSettingTab {
 			},
 			{
 				name: "Default effort",
-				desc: "How much Claude thinks in new chats. Default uses each model's own level. Each chat can switch from its toolbar. Models without effort settings, like Haiku, ignore it.",
+				desc: "How hard Claude thinks in new chats. Default uses the model's own level. Change it per chat from the toolbar. Models without effort levels, like Haiku, ignore it.",
 				control: {
 					type: "dropdown",
 					key: "defaultEffort",
@@ -220,7 +198,7 @@ export class ApolloSettingTab extends PluginSettingTab {
 			},
 			{
 				name: "Output style",
-				desc: "Output style for new chats.",
+				desc: "How Claude writes in new chats, from Claude Code's output styles.",
 				control: {
 					type: "dropdown",
 					key: "outputStyle",
@@ -229,7 +207,7 @@ export class ApolloSettingTab extends PluginSettingTab {
 			},
 			{
 				name: "Open new chats in",
-				desc: "Where new chats, resumed chats and forks open.",
+				desc: "Where new, resumed and forked chats open.",
 				control: {
 					type: "dropdown",
 					key: "openChatsIn",
@@ -238,41 +216,13 @@ export class ApolloSettingTab extends PluginSettingTab {
 			},
 			{
 				name: "Show thinking and tool calls",
-				desc: "Show Claude's thinking and tool calls between messages. Off hides them; the status row still says what Claude is doing. Each chat can switch from a message's hover actions, its tab menu or the command.",
+				desc: "Show Claude's thinking and tool calls between messages. When off, the status row still shows what Claude is doing. Double-click it to toggle for one chat.",
 				control: { type: "toggle", key: "showWork" },
-			},
-			{
-				name: "Icon",
-				desc: "Apollo's icon on the ribbon, chat tabs, the New chat button and Add to chat menus.",
-				control: {
-					type: "dropdown",
-					key: "icon",
-					options: APOLLO_ICONS,
-				},
-			},
-			{
-				name: "Reference format",
-				desc: "How files and folders are added to the input, from @, drag and drop, paste and commands. A plain path costs nothing until Claude decides to read it; an @-mention attaches the file's contents to the message.",
-				control: {
-					type: "dropdown",
-					key: "referenceFormat",
-					options: REFERENCE_FORMATS,
-				},
-			},
-			{
-				name: "Idle process timeout",
-				desc: "Minutes before an idle chat stops its Claude Code process. The chat resumes on your next message. 0 keeps the process until the chat closes.",
-				control: {
-					type: "number",
-					key: "idleTimeoutMinutes",
-					min: 0,
-					step: 1,
-				},
 			},
 			{
 				type: "list",
 				heading: "Workflows",
-				emptyState: `No workflows yet. A workflow is a prompt you run on a note from its right-click menu or the command palette, with ${FILE_PLACEHOLDER} where a file goes, if it uses one.`,
+				emptyState: `No workflows yet. A workflow is a saved prompt you run from a note's right-click menu or the command palette. Put ${FILE_PLACEHOLDER} where the file's path goes.`,
 				addItem: {
 					name: "Add workflow",
 					action: () => void this.saveWorkflows([...this.plugin.settings.workflows, newWorkflow()]),
@@ -292,13 +242,13 @@ export class ApolloSettingTab extends PluginSettingTab {
 				items: [
 					{
 						name: "Include Obsidian tools",
-						desc: "Gives Claude tools that use Obsidian's own API: links and backlinks, outlines, frontmatter and tag edits, link-safe moves, trash, opening notes for you to look at, and saving workflows. They run inside Obsidian, so there's no extra process. Read-only tools run without asking; the rest follow the chat's permission mode. Applies from a chat's next Claude Code process.",
+						desc: "Gives Claude tools built on Obsidian's API: links, outlines, properties, tags, link-safe moves, trash, showing you notes and saving workflows. They run inside Obsidian. Read-only tools run without asking; the rest follow the chat's permission mode. Takes effect the next time a chat starts Claude Code.",
 						control: { type: "toggle", key: "obsidianTools" },
 					},
 					{
 						type: "page",
 						name: "Choose tools",
-						desc: "Turn individual Obsidian tools on or off.",
+						desc: "Turn individual tools on or off.",
 						displayValue: () => {
 							const on = OBSIDIAN_TOOLS.filter((t) => !this.plugin.settings.disabledObsidianTools.includes(t.name)).length;
 							return `${on} of ${OBSIDIAN_TOOLS.length} on`;
@@ -306,29 +256,58 @@ export class ApolloSettingTab extends PluginSettingTab {
 						visible: () => this.plugin.settings.obsidianTools,
 						items: OBSIDIAN_TOOLS.map((t) => ({
 							name: t.name,
-							desc: t.requires ? `${t.summary} Only offered when ${t.requires} is enabled.` : t.summary,
+							desc: t.requires ? `${t.summary} Needs ${t.requires} enabled.` : t.summary,
 							control: { type: "toggle" as const, key: `${TOOL_KEY}${t.name}` },
 						})),
 					},
 					{
-						name: "Present: default placement",
-						desc: "Where workspace_present opens a note when Claude doesn't say. Auto reuses a note already open, then this chat's presentation pane, then a tab beside your last note, and otherwise splits the chat.",
+						name: "Note placement",
+						desc: "Where Claude opens a note when it doesn't say. Auto tries, in order: the note's tab if it's already open, this chat's note pane, a tab beside your last note, then a split beside the chat.",
 						control: { type: "dropdown", key: "presentPlacement", options: PRESENT_PLACEMENTS },
 					},
 					{
-						name: "Present: focus the note",
-						desc: "Move the cursor to a presented note. Off keeps it where it was, usually the chat input.",
+						name: "Focus opened notes",
+						desc: "Move the cursor into a note Claude opens. Off leaves it where it was, usually the chat input.",
 						control: { type: "toggle", key: "presentFocus" },
 					},
 					{
-						name: "Present: max per turn",
-						desc: "Notes Claude can open for you in one turn. Past the limit, it lists them as links instead.",
-						control: { type: "number", key: "presentMaxPerTurn", min: 1, step: 1 },
+						name: "Open new notes",
+						desc: "Open notes Claude creates, using the same placement and limit.",
+						control: { type: "toggle", key: "autoPresent" },
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Installation",
+				items: [
+					{
+						name: "Claude CLI path",
+						desc: "Path to the claude binary. Leave empty to find it through your login shell.",
+						control: {
+							type: "text",
+							key: "cliPath",
+							validate: (value) => (value && !value.startsWith("/") ? "Use an absolute path, starting with /." : undefined),
+						},
 					},
 					{
-						name: "Auto-present new notes",
-						desc: "Open notes Claude creates with Write, the same way as workspace_present, within the same limit.",
-						control: { type: "toggle", key: "autoPresent" },
+						name: "Find Claude CLI",
+						desc: "Check which path Apollo finds on its own.",
+						action: () => {
+							void resolveShellEnv().then(({ claudePath }) => {
+								new Notice(claudePath ? `Found claude at ${claudePath}` : "Couldn't find claude on your login shell's PATH.");
+							});
+						},
+					},
+					{
+						name: "Idle timeout",
+						desc: "Minutes before an idle chat stops its Claude Code process. It restarts on your next message. 0 keeps it running until the chat closes.",
+						control: {
+							type: "number",
+							key: "idleTimeoutMinutes",
+							min: 0,
+							step: 1,
+						},
 					},
 				],
 			},
@@ -359,7 +338,7 @@ class WorkflowPage extends SettingPage {
 			.addSetting((setting) =>
 				setting
 					.setName("Name")
-					.setDesc("What the menu and the command palette show.")
+					.setDesc("Shown in menus and the command palette.")
 					.addText((text) =>
 						text
 							.setPlaceholder("Untitled workflow")
@@ -375,7 +354,7 @@ class WorkflowPage extends SettingPage {
 				setting
 					.setName("Prompt")
 					.setDesc(
-						`Goes to a new chat as written. ${FILE_PLACEHOLDER} becomes a file's path, written as the Reference format setting says: the note whose menu you used, or from the command palette, one you pick. Leave it out if the workflow isn't about a file. Start with /skill-name to run a skill.`,
+						`Sent to a new chat as written. ${FILE_PLACEHOLDER} becomes a file's path, the note whose menu you used, or one you pick from the command palette. Leave it out if the workflow doesn't need a file. Start with /skill-name to run a skill.`,
 					)
 					.addTextArea((text) => {
 						text.inputEl.rows = 8;
@@ -389,7 +368,7 @@ class WorkflowPage extends SettingPage {
 			.addSetting((setting) =>
 				setting
 					.setName("Send immediately")
-					.setDesc("Turn this off to open the chat with the prompt in the input and the cursor after it, so you can finish it and send it yourself, as with /skill-name and an argument.")
+					.setDesc("Turn off to open the chat with the prompt in the input and the cursor at the end, so you can add to it before sending.")
 					.addToggle((toggle) =>
 						toggle.setValue(this.workflow.send).onChange((value) => {
 							this.workflow.send = value;
@@ -400,7 +379,7 @@ class WorkflowPage extends SettingPage {
 			.addSetting((setting) =>
 				setting
 					.setName("Show in menu")
-					.setDesc("List it when you right-click in a note, and in a note's ⋯ and file explorer menus. It's always in the command palette.")
+					.setDesc("List it in the right-click menu, a note's ⋯ menu and the file explorer menu. It's always in the command palette.")
 					.addToggle((toggle) =>
 						toggle.setValue(this.workflow.showInMenu).onChange((value) => {
 							this.workflow.showInMenu = value;
