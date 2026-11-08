@@ -397,7 +397,7 @@ export class Transcript {
 		const fork = createDiv({ cls: "clickable-icon apollo-fork" });
 		actions.lastElementChild?.before(fork);
 		setIcon(fork, "git-branch");
-		setTooltip(fork, "Fork from here, to edit and resend this message");
+		setTooltip(fork, "Fork here to edit and resend");
 		this.host.component.registerDomEvent(fork, "click", (evt) => {
 			evt.stopPropagation();
 			this.host.fork(uuid);

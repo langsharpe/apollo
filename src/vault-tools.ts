@@ -65,7 +65,6 @@ const TOOL_INFO = [
 	{ name: "workspace_present", summary: "Open a note for you to look at, beside the chat.", readOnly: true },
 	{ name: "workflow_list", summary: "Your saved workflows, so Claude can see them before changing one.", readOnly: true },
 	{ name: "workflow_save", summary: "Create a workflow, or change a saved one.", readOnly: false },
-	{ name: "dataview_query", summary: "Run a Dataview (DQL) query.", readOnly: true, requires: "Dataview", available: (app) => !!dataviewApi(app) },
 	{
 		name: "template_create",
 		summary: "Create a note from a template.",
@@ -369,8 +368,16 @@ function toolDefinitions(host: ToolHost) {
 				const linking = files.linkingNotes(item);
 				const old = item.path;
 				await files.ensureFolder(parentOf(dest));
-				await app.fileManager.renameFile(item, dest);
-				const links = linking.size ? `Updated links in ${plural(linking.size, "note")}.` : "No other notes linked to it.";
+				// With "Automatically update internal links" off, renameFile opens a modal that blocks until the
+				// user answers. Rename directly instead and report the links left pointing at the old name.
+				const updates = vaultConfig(app, "alwaysUpdateLinks") === true;
+				if (updates) await app.fileManager.renameFile(item, dest);
+				else await app.vault.rename(item, dest);
+				const links = !linking.size
+					? "No other notes linked to it."
+					: updates
+						? `Updated links in ${plural(linking.size, "note")}.`
+						: `Links were NOT updated, because Obsidian's "Automatically update internal links" setting is off. These notes still link to the old name and need fixing: ${[...linking].map(quotePath).join(", ")}.`;
 				return text(`Moved ${quotePath(old)} → ${quotePath(dest)}. ${links}`);
 			}),
 			{ ...rw("Move or rename"), alwaysLoad: alwaysLoad("vault_move") },
@@ -487,24 +494,6 @@ function toolDefinitions(host: ToolHost) {
 				return text(`Workflow “${title}”:\n${changes.join("\n")}`);
 			}),
 			rw("Save workflow"),
-		),
-
-		dataview_query: tool(
-			"dataview_query",
-			"Runs a Dataview Query Language query (LIST, TABLE or TASK) and returns the result as Markdown. Dataview sees inline fields as well as frontmatter.",
-			{
-				query: z.string().describe("DQL, such as: TABLE status FROM #project WHERE status != \"done\""),
-				origin: z.string().optional().describe("Note the query runs from, for `this` and relative links."),
-			},
-			handle(async ({ query, origin }) => {
-				const api = dataviewApi(app);
-				if (!api) throw new ToolError("Dataview isn't enabled.");
-				const originPath = origin ? files.file(origin).path : undefined;
-				const result = await api.queryMarkdown(query, originPath);
-				if (!result.successful) throw new ToolError(`Dataview: ${result.error}`);
-				return text(clip(result.value || "(no results)"));
-			}),
-			ro("Dataview query"),
 		),
 
 		template_create: tool(
@@ -743,10 +732,6 @@ const momentFn = moment as unknown as (input?: string, format?: string, strict?:
 
 // Other plugins, reached through Obsidian internals. Each may be missing.
 
-interface DataviewApi {
-	queryMarkdown(query: string, originFile?: string): Promise<{ successful: true; value: string } | { successful: false; error: string }>;
-}
-
 interface Templater {
 	settings?: { templates_folder?: string };
 	templater: { create_new_note_from_template(template: TFile, folder?: TFolder, filename?: string, open?: boolean): Promise<TFile | undefined> };
@@ -760,10 +745,6 @@ interface DailyNotes {
 	options?: { folder?: string; format?: string };
 	getFormat?(): string;
 	getFolder?(): TFolder | null;
-}
-
-function dataviewApi(app: App): DataviewApi | null {
-	return communityPlugin<{ api?: DataviewApi }>(app, "dataview")?.api ?? null;
 }
 
 function templater(app: App): Templater | null {

@@ -178,7 +178,7 @@ export class ChatView extends ItemView {
 
 		this.reset(null);
 		const { claudePath } = await resolveShellEnv();
-		if (!this.plugin.settings.cliPath && !claudePath) this.transcript.note("Claude CLI not found. Set its path in settings.", "apollo-error");
+		if (!this.plugin.settings.cliPath && !claudePath) this.transcript.note("Couldn't find the Claude CLI. Set its path in Apollo's settings.", "apollo-error");
 	}
 
 	override async onClose(): Promise<void> {
@@ -348,7 +348,7 @@ export class ChatView extends ItemView {
 		}
 		if (session !== this.session) return;
 		loading.remove();
-		if (!messages.length) this.transcript.note("No messages found for this session. It may have been deleted.");
+		if (!messages.length) this.transcript.note("This chat is empty. It may have been deleted.");
 		await this.transcript.renderHistory(messages);
 		if (session !== this.session) return;
 		this.scroller.restore(scroll);
@@ -387,7 +387,7 @@ export class ChatView extends ItemView {
 		this.progress.idle();
 		this.transcript.reset();
 		this.scroller.reset();
-		if (!sessionId) this.transcript.placeholder("New chat. Claude Code runs in this vault.");
+		if (!sessionId) this.transcript.placeholder("New chat. Claude works in this vault.");
 		this.setTitle(title || NEW_CHAT_TITLE);
 		this.updateInfo();
 		this.setStatus("idle");
@@ -491,7 +491,7 @@ export class ChatView extends ItemView {
 	private syncMode(actual: PermissionMode): void {
 		if (actual === this.session.permissionMode) return;
 		if (this.session.permissionMode === "auto" && actual === "default") {
-			this.transcript.note("Auto mode isn't available for this model, so this chat uses Ask.");
+			this.transcript.note("This model doesn't support Auto, so the chat is using Ask.");
 		} else {
 			this.transcript.note(`Permission mode: ${PERMISSION_MODES[actual as keyof typeof PERMISSION_MODES] ?? actual}`);
 		}
@@ -584,7 +584,7 @@ export class ChatView extends ItemView {
 	private forkFrom(uuid: string): void {
 		const id = this.sessionId;
 		if (!id) {
-			new Notice("This chat has no session yet.");
+			new Notice("Nothing to fork yet. Send a message first.");
 			return;
 		}
 		void this.plugin.forkChat(id, { uuid, role: "user" });
@@ -675,7 +675,7 @@ export class ChatView extends ItemView {
 				if (arg) return false;
 				const id = this.sessionId;
 				if (!id) {
-					new Notice("This chat has no session to fork yet.");
+					new Notice("Nothing to fork yet. Send a message first.");
 					return true;
 				}
 				clearInput();
@@ -692,7 +692,7 @@ export class ChatView extends ItemView {
 				const level = arg && parseEffortArg(arg);
 				if (!arg) void this.pickEffort();
 				else if (level) void this.changeEffort(nullIfDefault(level));
-				else new Notice(`Unknown effort “${arg}”. Use low, medium, high, xhigh, max or default.`);
+				else new Notice(`“${arg}” isn't an effort level. Try low, medium, high, xhigh, max or default.`);
 				return true;
 			}
 			case "mode": {
@@ -700,7 +700,7 @@ export class ChatView extends ItemView {
 				const mode = arg && parseModeArg(arg);
 				if (!arg) void this.pickMode();
 				else if (mode) void this.changeMode(mode);
-				else new Notice(`Unknown mode “${arg}”. Use ask, accept-edits, plan or auto.`);
+				else new Notice(`“${arg}” isn't a mode. Try ask, accept-edits, plan or auto.`);
 				return true;
 			}
 		}
@@ -711,7 +711,7 @@ export class ChatView extends ItemView {
 		const models = this.plugin.catalogue.models;
 		const options = models.length
 			? models.map((m) => ({ value: m.value, label: m.displayName, note: m.description }))
-			: [{ value: "default", label: "Default", note: "Claude Code's default model. The full list appears after a chat's first message." }];
+			: [{ value: "default", label: "Default", note: "Claude Code's default model. More appear after the chat's first message." }];
 		const choice = await pickOne(this.app, options, "Choose a model for this chat");
 		if (choice) await this.changeModel(nullIfDefault(choice));
 	}
@@ -719,7 +719,7 @@ export class ChatView extends ItemView {
 	private async pickEffort(): Promise<void> {
 		const levels = effortOptions(this.plugin.catalogue.models, this.session.model, this.session.effort);
 		if (!Object.keys(levels).length) {
-			new Notice("This chat's model has no effort levels.");
+			new Notice("This model has no effort levels.");
 			return;
 		}
 		const options = Object.entries(levels).map(([value, label]) => ({ value, label, note: value === "default" ? "The model's own effort level." : undefined }));

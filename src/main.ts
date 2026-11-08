@@ -279,7 +279,7 @@ export default class ApolloPlugin extends Plugin {
 	 * leaves it in the input with a space after it, ready for the rest (WF-3, WF-5).
 	 */
 	private async runWorkflow(workflow: Workflow, file: TFile | null): Promise<void> {
-		const prompt = workflowPrompt(workflow, file, this.settings.referenceFormat);
+		const prompt = workflowPrompt(workflow, file);
 		if (!workflow.send) {
 			await this.openChat({ draft: `${prompt} ` });
 			return;
@@ -449,7 +449,7 @@ export default class ApolloPlugin extends Plugin {
 		const ok = await confirmAction(
 			this.app,
 			"Delete chat",
-			`Delete “${title}”? This deletes its transcript from ~/.claude, so neither Apollo nor claude --resume can open it again.`,
+			`Delete “${title}”? Its transcript is removed from ~/.claude, so neither Apollo nor claude --resume can open it again. This can't be undone.`,
 			"Delete",
 		);
 		if (!ok) return;

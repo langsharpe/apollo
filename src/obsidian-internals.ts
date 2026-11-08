@@ -4,7 +4,7 @@ import type { App, EventRef, Menu, TAbstractFile, View, WorkspaceLeaf } from "ob
  * Every Obsidian API that isn't public, in one place, so an Obsidian update
  * has one file to check. Each one is typed as optional and every accessor
  * tolerates it being missing. Shapes that belong to one tool, such as
- * Dataview's API, stay with that tool in vault-tools.ts.
+ * Templater's API, stay with that tool in vault-tools.ts.
  */
 
 interface LeafInternals {

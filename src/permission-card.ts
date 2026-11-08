@@ -88,7 +88,7 @@ function renderToolRequest(card: HTMLElement, ctx: CardContext, req: PermissionR
 
 	const feedback = card.createEl("textarea", {
 		cls: "apollo-card-feedback",
-		attr: { rows: "1", placeholder: "Feedback for Claude if you deny (optional)" },
+		attr: { rows: "1", placeholder: "Tell Claude why (optional)" },
 	});
 	const actions = card.createDiv({ cls: "apollo-card-actions" });
 	const name = label(req);
@@ -125,7 +125,7 @@ function renderToolRequest(card: HTMLElement, ctx: CardContext, req: PermissionR
 function renderPlan(card: HTMLElement, ctx: CardContext, req: PermissionRequest, finish: Finish): void {
 	const { input } = req;
 	card.addClass("apollo-card-plan");
-	renderHeader(card, req, "Claude has a plan and wants to start");
+	renderHeader(card, req, "Claude has a plan");
 	const plan = typeof input.plan === "string" ? input.plan : "";
 	if (plan) {
 		const body = card.createDiv({ cls: "apollo-card-body apollo-card-markdown markdown-rendered" });
@@ -134,7 +134,7 @@ function renderPlan(card: HTMLElement, ctx: CardContext, req: PermissionRequest,
 
 	const feedback = card.createEl("textarea", {
 		cls: "apollo-card-feedback",
-		attr: { rows: "1", placeholder: "What should change in the plan? (for Keep planning)" },
+		attr: { rows: "1", placeholder: "What should change? (for Keep planning)" },
 	});
 	const actions = card.createDiv({ cls: "apollo-card-actions" });
 	const approve = (mode: PermissionMode, summary: string) =>
@@ -142,9 +142,9 @@ function renderPlan(card: HTMLElement, ctx: CardContext, req: PermissionRequest,
 			{ behavior: "allow", updatedInput: input, updatedPermissions: [{ type: "setMode", mode, destination: "session" }] },
 			summary,
 		);
-	const auto = actions.createEl("button", { text: "Approve, accept edits", cls: "mod-cta" });
+	const auto = actions.createEl("button", { text: "Approve and accept edits", cls: "mod-cta" });
 	auto.onclick = () => approve("acceptEdits", "Plan approved: accepting edits");
-	const manual = actions.createEl("button", { text: "Approve, ask for edits" });
+	const manual = actions.createEl("button", { text: "Approve and ask before edits" });
 	manual.onclick = () => approve("default", "Plan approved: asking before edits");
 	const keep = actions.createEl("button", { text: "Keep planning" });
 	keep.onclick = () => {
@@ -295,7 +295,7 @@ function renderQuestions(card: HTMLElement, ctx: CardContext, req: PermissionReq
 	}
 
 	function nudge(): void {
-		hint.setText("Type an answer or pick an option first");
+		hint.setText("Pick an option or type an answer first");
 		hint.removeClass("is-nudge");
 		void hint.offsetWidth; // restart the animation
 		hint.addClass("is-nudge");

@@ -1,7 +1,6 @@
 import type { TFile } from "obsidian";
 import { truncate } from "./format";
 import { formatReference } from "./references";
-import type { ReferenceFormat } from "./settings";
 
 /** A saved prompt that runs on a note from its menus or its own command (WF-1). */
 export interface Workflow {
@@ -48,11 +47,10 @@ export function isRunnable(workflow: Workflow): boolean {
 }
 
 /**
- * The prompt with each `{{file}}` replaced by a reference to `file`, written
- * as the Reference format setting says. Nothing else is added, so a prompt
+ * The prompt with each `{{file}}` replaced by a reference to `file`. Nothing else is added, so a prompt
  * without `{{file}}` doesn't involve a file (WF-2).
  */
-export function workflowPrompt(workflow: Workflow, file: TFile | null, format: ReferenceFormat): string {
+export function workflowPrompt(workflow: Workflow, file: TFile | null): string {
 	const prompt = workflow.prompt.trim();
-	return file ? prompt.split(FILE_PLACEHOLDER).join(formatReference(file, format)) : prompt;
+	return file ? prompt.split(FILE_PLACEHOLDER).join(formatReference(file)) : prompt;
 }

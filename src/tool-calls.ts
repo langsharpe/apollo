@@ -52,7 +52,6 @@ const VAULT_TOOLS: Record<ToolName, VaultToolEntry> = {
 	workspace_present: { label: "Show note", kind: "present", progress: (p) => target("Opening", p.str("path")) },
 	workflow_list: { label: "Workflows", kind: "other", progress: () => "Reading workflows" },
 	workflow_save: { label: "Workflow", kind: "other", changes: true, progress: (p) => target("Saving workflow", p.str("name")) },
-	dataview_query: { label: "Dataview", kind: "search", progress: () => "Running a Dataview query" },
 	template_create: { label: "Template", kind: "edit", changes: true, progress: (p) => target("Creating", p.str("path")) },
 	daily_note: { label: "Daily note", kind: "other", progress: () => "Finding the daily note" },
 	bases_query: { label: "Bases", kind: "search", progress: () => "Querying bases" },
