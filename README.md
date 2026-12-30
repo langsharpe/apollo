@@ -10,6 +10,7 @@ Desktop only. Requires Obsidian 1.13.0 or later.
 npm install
 npm run build   # type-check, produce main.js, install into the dev vault
 npm run dev     # rebuild and reinstall on change (no type-check)
+npm run lint    # check src/ against Obsidian's plugin rules
 ```
 
 ## Development

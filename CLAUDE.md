@@ -13,9 +13,12 @@ npm install
 npm run build   # tsc --noEmit, then a minified main.js, installed into the dev vault
 npm run dev     # esbuild watch with inline sourcemaps, no type-check
 npx tsc --noEmit   # type-check only
+npm run lint    # ESLint with Obsidian's plugin rules (what the community directory review runs)
 ```
 
-There are no unit tests and no linter. `npm run build` (the type-check) is the check to run.
+There are no unit tests. `npm run build` (the type-check) is the check to run. `npm run lint` still reports the findings listed in `plan.md` (G6); don't add new ones.
+
+Two TypeScripts are installed, because typescript-eslint can't run on TypeScript 7: `@typescript/native` is TypeScript 7 and provides `tsc`, and `typescript` is TypeScript 6, used only by the linter. ESLint stays on 9 until the plugins that `eslint-plugin-obsidianmd` depends on accept 10.
 
 Every build copies `manifest.json`, `main.js` and `styles.css` into `~/Code/ApolloTest/.obsidian/plugins/apollo/` (override with `APOLLO_VAULT=/path/to/vault`) and writes a `.hotreload` marker, so the Hot Reload plugin reloads Apollo about a second later. To verify in the real app, use the Obsidian CLI:
 

@@ -6,16 +6,21 @@
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
-		"build": "tsc --noEmit && node esbuild.config.mjs production"
+		"build": "tsc --noEmit && node esbuild.config.mjs production",
+		"lint": "eslint ."
 	},
 	"author": "Lang Sharpe",
 	"license": "UNLICENSED",
 	"devDependencies": {
 		"@anthropic-ai/claude-agent-sdk": "^0.3.287",
 		"@types/node": "^26.6.4",
+		"@typescript/native": "npm:typescript@^7.1.2",
 		"esbuild": "^0.28.2",
+		"eslint": "^9.39.5",
+		"eslint-plugin-obsidianmd": "^0.6.0",
 		"obsidian": "^1.13.1",
-		"typescript": "^7.0.2",
+		"typescript": "npm:@typescript/typescript6@^6.0.2",
+		"typescript-eslint": "^8.79.0",
 		"zod": "^4.6.5"
 	}
 }
