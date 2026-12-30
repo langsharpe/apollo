@@ -423,8 +423,9 @@ export default class ApolloPlugin extends Plugin {
 		}
 	}
 
-	copySessionId(sessionId: string): void {
-		void navigator.clipboard.writeText(sessionId).then(() => new Notice("Session ID copied."));
+	async copySessionId(sessionId: string): Promise<void> {
+		await navigator.clipboard.writeText(sessionId);
+		new Notice("Session ID copied.");
 	}
 
 	async renameChat(sessionId: string, current: string): Promise<void> {

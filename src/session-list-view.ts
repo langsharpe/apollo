@@ -170,7 +170,7 @@ export class SessionListView extends ItemView {
 			item
 				.setTitle("Copy session ID")
 				.setIcon("copy")
-				.onClick(() => plugin.copySessionId(id)),
+				.onClick(() => void plugin.copySessionId(id)),
 		);
 		menu.addSeparator();
 		menu.addItem((item) => item.setTitle("Delete…").setIcon("trash-2").setWarning(true).onClick(() => void plugin.deleteChat(id, title)));

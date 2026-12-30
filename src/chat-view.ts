@@ -176,7 +176,7 @@ export class ChatView extends ItemView {
 			changed: () => this.app.workspace.requestSaveLayout(),
 		});
 		this.toolbar = new ChatToolbar(form, this, {
-			copySessionId: () => this.sessionId && this.plugin.copySessionId(this.sessionId),
+			copySessionId: () => this.copySessionId(),
 			changeModel: (model) => void this.changeModel(model),
 			changeEffort: (effort) => void this.changeEffort(effort),
 			changeMode: (mode) => void this.changeMode(mode),
@@ -274,7 +274,11 @@ export class ChatView extends ItemView {
 		if (!id) return;
 		menu.addItem((item) => item.setSection("action").setTitle("Rename chat").setIcon("pencil").onClick(() => void this.plugin.renameChat(id, this.title)));
 		menu.addItem((item) => item.setSection("action").setTitle("Fork chat").setIcon("git-branch").onClick(() => void this.plugin.forkChat(id)));
-		menu.addItem((item) => item.setSection("action").setTitle("Copy session ID").setIcon("copy").onClick(() => this.sessionId && this.plugin.copySessionId(this.sessionId)));
+		menu.addItem((item) => item.setSection("action").setTitle("Copy session ID").setIcon("copy").onClick(() => this.copySessionId()));
+	}
+
+	private copySessionId(): void {
+		if (this.sessionId) void this.plugin.copySessionId(this.sessionId);
 	}
 
 	/** Focus is in this chat, or nowhere in particular. */
@@ -539,6 +543,12 @@ export class ChatView extends ItemView {
 
 	private renderModeOptions(): void {
 		this.toolbar.renderMode(this.session.permissionMode);
+	}
+
+	/** Saves a title typed into the header. If that fails, puts back the saved one. */
+	private async saveTitle(sessionId: string, title: string): Promise<void> {
+		await this.plugin.saveChatTitle(sessionId, title);
+		await this.refreshTitle();
 	}
 
 	private onSessionError(err: unknown): void {
@@ -829,8 +839,7 @@ export class ChatView extends ItemView {
 			el.setText(this.title);
 			if (cancelled || !title || title === this.title || id !== this.sessionId) return;
 			this.setTitle(title);
-			// On failure, puts back the saved title.
-			void this.plugin.saveChatTitle(id, title).then(() => this.refreshTitle());
+			void this.saveTitle(id, title);
 		};
 		el.addEventListener("keydown", onKeydown);
 		el.addEventListener("blur", finish, { once: true });

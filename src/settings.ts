@@ -173,6 +173,11 @@ export class ApolloSettingTab extends PluginSettingTab {
 		await this.plugin.save();
 	}
 
+	private async findCli(): Promise<void> {
+		const { claudePath } = await resolveShellEnv();
+		new Notice(claudePath ? `Found claude at ${claudePath}` : "Couldn't find claude on your login shell's PATH.");
+	}
+
 	/** Each workflow is a page of its own, named after it, with its prompt as the description. */
 	private workflowPages(): SettingDefinitionPage<SettingKey>[] {
 		const { workflows } = this.plugin.settings;
@@ -331,11 +336,7 @@ export class ApolloSettingTab extends PluginSettingTab {
 					{
 						name: "Find Claude CLI",
 						desc: "Check which path Apollo finds on its own.",
-						action: () => {
-							void resolveShellEnv().then(({ claudePath }) => {
-								new Notice(claudePath ? `Found claude at ${claudePath}` : "Couldn't find claude on your login shell's PATH.");
-							});
-						},
+						action: () => void this.findCli(),
 					},
 					{
 						name: "Idle timeout",

@@ -83,26 +83,36 @@ export class MarkdownStream {
 			// Holds the block's place until it has rendered.
 			const slot = this.el.doc.createComment("");
 			this.tailMarker.before(slot);
-			const out = createDiv();
-			void this.render(this.text.slice(this.stable, end), out, this.streaming).then(() => slot.replaceWith(...Array.from(out.childNodes)));
+			void this.renderStable(this.text.slice(this.stable, end), slot);
 			this.stable = end;
 		}
+		void this.renderTail(fence);
+	}
+
+	/** Renders blocks that won't change any more, in place of `slot`. */
+	private async renderStable(text: string, slot: Comment): Promise<void> {
+		const out = createDiv();
+		await this.render(text, out, this.streaming);
+		slot.replaceWith(...Array.from(out.childNodes));
+	}
+
+	/** Renders the text still being written, unless newer text arrives first. An open `fence` shows as plain text. */
+	private async renderTail(fence: number | null): Promise<void> {
 		const version = ++this.version;
 		const component = this.streaming.addChild(new Component());
 		const out = createDiv();
 		const started = performance.now();
-		void this.render(this.text.slice(this.stable, fence ?? undefined), out, component).then(() => {
-			this.renderTime = performance.now() - started;
-			if (version !== this.version) {
-				this.streaming.removeChild(component);
-				return;
-			}
-			if (fence !== null) out.append(plainBlock(this.text.slice(fence)));
-			while (this.tailMarker.nextSibling) this.tailMarker.nextSibling.remove();
-			this.tailMarker.after(...Array.from(out.childNodes));
-			if (this.tailComponent) this.streaming.removeChild(this.tailComponent);
-			this.tailComponent = component;
-		});
+		await this.render(this.text.slice(this.stable, fence ?? undefined), out, component);
+		this.renderTime = performance.now() - started;
+		if (version !== this.version) {
+			this.streaming.removeChild(component);
+			return;
+		}
+		if (fence !== null) out.append(plainBlock(this.text.slice(fence)));
+		while (this.tailMarker.nextSibling) this.tailMarker.nextSibling.remove();
+		this.tailMarker.after(...Array.from(out.childNodes));
+		if (this.tailComponent) this.streaming.removeChild(this.tailComponent);
+		this.tailComponent = component;
 	}
 }
 

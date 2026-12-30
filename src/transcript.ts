@@ -379,13 +379,15 @@ export class Transcript {
 		setIcon(copy, "copy");
 		setTooltip(copy, "Copy text");
 		let reset = 0;
+		const copyText = async () => {
+			await navigator.clipboard.writeText(text());
+			setIcon(copy, "check");
+			window.clearTimeout(reset);
+			reset = window.setTimeout(() => setIcon(copy, "copy"), 1500);
+		};
 		this.host.component.registerDomEvent(copy, "click", (evt) => {
 			evt.stopPropagation();
-			void navigator.clipboard.writeText(text()).then(() => {
-				setIcon(copy, "check");
-				window.clearTimeout(reset);
-				reset = window.setTimeout(() => setIcon(copy, "copy"), 1500);
-			});
+			void copyText();
 		});
 		return actions;
 	}
@@ -469,7 +471,7 @@ export class Transcript {
 		}
 		if (ref?.dataset.skillPath) {
 			evt.preventDefault();
-			this.openSkillFile(ref.dataset.skillPath, evt);
+			void this.openSkillFile(ref.dataset.skillPath, evt);
 			return;
 		}
 		const link = target?.closest<HTMLAnchorElement>("a.internal-link");
@@ -481,14 +483,14 @@ export class Transcript {
 	}
 
 	/** Opens a SKILL.md: as a note when Obsidian indexes it, otherwise in the system editor (dot-folders aren't indexed). */
-	private openSkillFile(path: string, evt: MouseEvent): void {
+	private async openSkillFile(path: string, evt: MouseEvent): Promise<void> {
 		const rel = vaultRelative(path, this.plugin.vaultPath());
 		if (rel && this.app.vault.getFileByPath(rel)) {
-			void openReference(this.app, rel, { evt, from: this.host.leaf });
+			await openReference(this.app, rel, { evt, from: this.host.leaf });
 			return;
 		}
-		void (require("electron") as { shell: { openPath(path: string): Promise<string> } }).shell.openPath(path).then((error) => {
-			if (error) new Notice(`Couldn't open ${path}: ${error}`);
-		});
+		const { shell } = require("electron") as { shell: { openPath(path: string): Promise<string> } };
+		const error = await shell.openPath(path);
+		if (error) new Notice(`Couldn't open ${path}: ${error}`);
 	}
 }

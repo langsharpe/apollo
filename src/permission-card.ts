@@ -326,6 +326,7 @@ async function renderToolInput(el: HTMLElement, ctx: CardContext, toolName: stri
 			return;
 		}
 		case "Write": {
+			// Node's fs rather than the vault: Claude also writes outside the vault and in folders Obsidian doesn't index.
 			const before = filePath ? await readFile(filePath, "utf8").catch(() => null) : null;
 			if (before === null) el.createDiv({ cls: "apollo-card-desc", text: "New file." });
 			renderDiff(el, before ?? "", str("content") ?? "");
