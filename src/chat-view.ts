@@ -201,6 +201,12 @@ export class ChatView extends ItemView {
 		onWindowFocus(this, this.containerEl, () => this.markSeen());
 
 		this.reset(null);
+		// Not awaited: it runs your login shell, which can take seconds, and a restored chat opens while Obsidian starts.
+		void this.checkCli();
+	}
+
+	/** Says so in the transcript when `claude` can't be found. */
+	private async checkCli(): Promise<void> {
 		const { claudePath } = await resolveShellEnv();
 		if (!this.plugin.settings.cliPath && !claudePath) this.transcript.note("Couldn't find the Claude CLI. Set its path in Apollo's settings.", "apollo-error");
 	}

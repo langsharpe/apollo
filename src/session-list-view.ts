@@ -59,7 +59,8 @@ export class SessionListView extends ItemView {
 		this.registerEvent(this.app.workspace.on("layout-change", () => this.render()));
 		// Sessions started in the terminal show up when you come back to Obsidian.
 		onWindowFocus(this, this.containerEl, () => this.requestRefresh());
-		await this.refresh();
+		// Not awaited: reading the session files shouldn't hold up opening the sidebar when Obsidian starts.
+		void this.refresh();
 	}
 
 	async refresh(): Promise<void> {
