@@ -18,7 +18,7 @@ npm run lint    # ESLint with Obsidian's plugin rules (what the community direct
 
 There are no unit tests. `npm run build` (the type-check) and `npm run lint` are the checks to run. Lint has no errors; its remaining warnings are open items in `plan.md` (section J), so don't add new ones.
 
-Two TypeScripts are installed, because typescript-eslint can't run on TypeScript 7: `@typescript/native` is TypeScript 7 and provides `tsc`, and `typescript` is TypeScript 6, used only by the linter. ESLint stays on 9 until the plugins that `eslint-plugin-obsidianmd` depends on accept 10.
+Two TypeScripts are installed, because typescript-eslint can't run on TypeScript 7: `@typescript/native` is TypeScript 7 and provides `tsc`, and `typescript` is TypeScript 6, used only by the linter. `obsidian` is pinned to `minAppVersion`, so newer APIs don't type-check; raise the two together. ESLint stays on 9 until the plugins that `eslint-plugin-obsidianmd` depends on accept 10.
 
 Every build copies `manifest.json`, `main.js` and `styles.css` into `~/Code/ApolloTest/.obsidian/plugins/apollo/` (override with `APOLLO_VAULT=/path/to/vault`) and writes a `.hotreload` marker, so the Hot Reload plugin reloads Apollo about a second later. To verify in the real app, use the Obsidian CLI:
 
