@@ -5,7 +5,7 @@ import { EFFORT_LEVELS, modelOptions, oneOf, PERMISSION_MODES, type ChatPermissi
 import { isRecord, strings } from "./format";
 import type ApolloPlugin from "./main";
 import { OBSIDIAN_TOOLS } from "./vault-tools";
-import { FILE_PLACEHOLDER, loadWorkflow, newWorkflow, workflowName, workflowPreview, type Workflow } from "./workflows";
+import { FILE_PLACEHOLDER, loadWorkflow, newWorkflow, uniqueWorkflowNames, workflowPreview, type Workflow } from "./workflows";
 
 /** Where new chats open (TAB-2). */
 export const CHAT_PLACEMENTS = {
@@ -175,11 +175,13 @@ export class ApolloSettingTab extends PluginSettingTab {
 
 	/** Each workflow is a page of its own, named after it, with its prompt as the description. */
 	private workflowPages(): SettingDefinitionPage<SettingKey>[] {
-		return this.plugin.settings.workflows.map((workflow) => ({
+		const { workflows } = this.plugin.settings;
+		const names = uniqueWorkflowNames(workflows);
+		return workflows.map((workflow, i) => ({
 			type: "page",
-			name: workflowName(workflow),
+			name: names[i],
 			desc: workflowPreview(workflow),
-			page: () => new WorkflowPage(workflow, () => this.saveWorkflowEdit(), () => this.update()),
+			page: () => new WorkflowPage(workflow, names[i], () => this.saveWorkflowEdit(), () => this.update()),
 		}));
 	}
 
@@ -361,11 +363,12 @@ class WorkflowPage extends SettingPage {
 
 	constructor(
 		private readonly workflow: Workflow,
+		title: string,
 		private readonly save: () => Promise<void>,
 		private readonly onLeave: () => void,
 	) {
 		super();
-		this.title = workflowName(workflow);
+		this.title = title;
 	}
 
 	override display(): void {

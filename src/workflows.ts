@@ -40,6 +40,23 @@ export function workflowName(workflow: Workflow): string {
 	return workflow.name.trim() || "Untitled workflow";
 }
 
+/**
+ * Each workflow's name, numbered where an earlier one already has it
+ * ("Untitled workflow 2"), because sibling settings pages need different names.
+ */
+export function uniqueWorkflowNames(workflows: Workflow[]): string[] {
+	// Names in use as they are come first, so a number never takes one.
+	const names = new Set(workflows.map(workflowName));
+	const used = new Set<string>();
+	return workflows.map((workflow) => {
+		const name = workflowName(workflow);
+		let unique = name;
+		for (let n = 2; used.has(unique) || (unique !== name && names.has(unique)); n++) unique = `${name} ${n}`;
+		used.add(unique);
+		return unique;
+	});
+}
+
 /** The prompt on one short line, for lists. */
 export function workflowPreview(workflow: Workflow): string {
 	return truncate(workflow.prompt.trim().replace(/\s+/g, " "), 80);
