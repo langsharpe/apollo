@@ -22,9 +22,17 @@ export function newWorkflow(): Workflow {
 	return { id: crypto.randomUUID(), name: "", prompt: `Summarise ${FILE_PLACEHOLDER}`, showInMenu: true, send: true };
 }
 
-/** A workflow as saved, with missing fields filled in, such as one saved before they existed. */
-export function loadWorkflow(saved: Partial<Workflow>): Workflow {
-	return { ...newWorkflow(), name: "", prompt: "", ...saved };
+/** A workflow as saved, with missing or invalid fields filled in, such as one saved before they existed. */
+export function loadWorkflow(saved: { [K in keyof Workflow]?: unknown }): Workflow {
+	const { id, name, prompt, showInMenu, send } = saved;
+	const blank = newWorkflow();
+	return {
+		id: typeof id === "string" && id ? id : blank.id,
+		name: typeof name === "string" ? name : "",
+		prompt: typeof prompt === "string" ? prompt : "",
+		showInMenu: typeof showInMenu === "boolean" ? showInMenu : blank.showInMenu,
+		send: typeof send === "boolean" ? send : blank.send,
+	};
 }
 
 /** The workflow's name as menus and commands show it. */

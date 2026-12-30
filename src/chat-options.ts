@@ -56,6 +56,11 @@ export function effortOptions(models: ModelInfo[], model: string | null, current
 	return options;
 }
 
+/** A saved value as a key of `options`, or undefined if it isn't one, such as an option since dropped. */
+export function oneOf<T extends object>(options: T, value: unknown): keyof T | undefined {
+	return typeof value === "string" && Object.hasOwn(options, value) ? (value as keyof T) : undefined;
+}
+
 /**
  * Dropdowns, pickers and `/model default` use the string "default" for
  * Claude Code's own choice, while a chat stores null. These two convert.

@@ -4,7 +4,7 @@ import { resolveShellEnv } from "./cli";
 import { ChatInput } from "./chat-input";
 import { ChatToolbar } from "./chat-toolbar";
 import { ChatSession } from "./chat-session";
-import { agentTotals, errorMessage, formatDuration, truncate } from "./format";
+import { agentTotals, errorMessage, formatDuration, isRecord, truncate } from "./format";
 import type ApolloPlugin from "./main";
 import { pickOne } from "./modals";
 import { onVaultConfigChanged, refreshTabHeader, tabHeaderEl, vaultConfig, viewTitleEl } from "./obsidian-internals";
@@ -13,7 +13,7 @@ import { Presenter } from "./presenter";
 import { ProgressLine } from "./progress";
 import { sessionTitle } from "./sessions";
 import { parseApolloCommand } from "./apollo-commands";
-import { newChatConfig, type ChatConfig, effortOptions, nullIfDefault, parseEffortArg, parseModeArg, PERMISSION_MODES, resolvedModelName } from "./chat-options";
+import { newChatConfig, type ChatConfig, EFFORT_LEVELS, effortOptions, nullIfDefault, oneOf, parseEffortArg, parseModeArg, PERMISSION_MODES, resolvedModelName } from "./chat-options";
 import { Transcript } from "./transcript";
 import { TranscriptScroller } from "./transcript-scroll";
 import { onWindowFocus } from "./workspace";
@@ -36,6 +36,29 @@ export interface ChatViewState extends Omit<ChatConfig, "permissionMode"> {
 	mode: PermissionMode;
 	/** Thinking and tool calls show in the transcript, or null to follow the setting. */
 	showWork: boolean | null;
+}
+
+/**
+ * The valid parts of a saved chat state. Anything else is left out, such as a
+ * permission mode or effort level Apollo no longer offers, and the chat keeps
+ * its default for it.
+ */
+function loadChatState(saved: unknown): Partial<ChatViewState> {
+	if (!isRecord(saved)) return {};
+	const state: Partial<ChatViewState> = {};
+	const { sessionId, title, draft, scroll, model, outputStyle, showWork } = saved;
+	if (typeof sessionId === "string") state.sessionId = sessionId;
+	if (typeof title === "string") state.title = title;
+	if (typeof draft === "string") state.draft = draft;
+	if (typeof scroll === "number") state.scroll = scroll;
+	if (typeof model === "string" || model === null) state.model = model;
+	if (typeof outputStyle === "string") state.outputStyle = outputStyle;
+	if (typeof showWork === "boolean" || showWork === null) state.showWork = showWork;
+	const mode = oneOf(PERMISSION_MODES, saved.mode);
+	if (mode) state.mode = mode;
+	const effort = saved.effort === null ? null : oneOf(EFFORT_LEVELS, saved.effort);
+	if (effort !== undefined) state.effort = effort;
+	return state;
 }
 
 export const NEW_CHAT_TITLE = "New chat";
@@ -203,7 +226,7 @@ export class ChatView extends ItemView {
 	}
 
 	override async setState(state: unknown, result: ViewStateResult): Promise<void> {
-		const s = (state ?? {}) as Partial<ChatViewState>;
+		const s = loadChatState(state);
 		if (s.sessionId && s.sessionId !== this.sessionId) await this.loadSession(s.sessionId, s.title, s.scroll);
 		if (s.mode && s.mode !== this.session.permissionMode) {
 			this.session.permissionMode = s.mode;

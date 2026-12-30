@@ -3,20 +3,21 @@ import { CommandCatalogue, type CatalogueCache } from "./catalogue";
 import { CHAT_VIEW_TYPE, ChatView, NEW_CHAT_TITLE, type ChatViewState } from "./chat-view";
 import { userPrompt } from "./transcript-history";
 import type { ChatSession } from "./chat-session";
-import { errorMessage } from "./format";
+import { errorMessage, isRecord } from "./format";
 import { confirmAction, pickFile, promptText } from "./modals";
 import { deferredHeader, menuSectionOrder, printHotkey, refreshTabHeader, setRibbonItemIcon, usedMenuSections } from "./obsidian-internals";
 
 import { formatSelection } from "./references";
 import { SESSION_LIST_VIEW_TYPE, SessionListView } from "./session-list-view";
-import { SessionStore, type SessionMeta } from "./sessions";
-import { APOLLO_ICONS, ApolloSettingTab, ApolloSettings, DEFAULT_SETTINGS, type ChatPlacement } from "./settings";
-import { isRunnable, loadWorkflow, usesFile, workflowName, workflowPrompt, type Workflow } from "./workflows";
+import { loadSessionMeta, SessionStore, type SessionMeta } from "./sessions";
+import { ApolloSettingTab, ApolloSettings, DEFAULT_SETTINGS, loadSettings, type ChatPlacement } from "./settings";
+import { isRunnable, usesFile, workflowName, workflowPrompt, type Workflow } from "./workflows";
 import { openFiles } from "./workspace";
 
-interface PluginData extends Partial<ApolloSettings> {
-	sessionMeta?: Partial<SessionMeta>;
-	catalogue?: CatalogueCache;
+/** What `save` writes to data.json. */
+interface PluginData extends ApolloSettings {
+	sessionMeta: SessionMeta;
+	catalogue: CatalogueCache;
 }
 
 /** Where "Add to chat" puts references. */
@@ -50,20 +51,18 @@ export default class ApolloPlugin extends Plugin {
 	private readonly requestSave = debounce(() => void this.save(), 1000, true);
 
 	override async onload(): Promise<void> {
-		const { sessionMeta, catalogue, ...settings } = ((await this.loadData()) as PluginData | null) ?? {};
-		this.settings = { ...DEFAULT_SETTINGS, ...settings };
-		// An icon since dropped from the list falls back to the default.
-		if (!(this.settings.icon in APOLLO_ICONS)) this.settings.icon = DEFAULT_SETTINGS.icon;
-		// Workflows saved without an ID get one now, and keep it, so their commands' hotkeys stick.
-		this.settings.workflows = (settings.workflows ?? []).map(loadWorkflow);
-		if (settings.workflows?.some((w) => !w.id)) this.requestSave();
+		const data: unknown = await this.loadData();
+		const { sessionMeta, catalogue, ...settings } = isRecord(data) ? data : {};
+		this.settings = loadSettings(settings);
+		// Workflows saved without an ID got one from loadSettings. Save it, so their commands' hotkeys stick.
+		if (Array.isArray(settings.workflows) && settings.workflows.some((w) => isRecord(w) && !w.id)) this.requestSave();
 		this.store = new SessionStore(
 			() => this.vaultPath(),
-			{ pinned: sessionMeta?.pinned ?? [], forkedFrom: sessionMeta?.forkedFrom ?? {} },
+			loadSessionMeta(sessionMeta),
 			() => this.save(),
 		);
 		// Served from the cache at once; re-scanned once the layout is ready, off the startup path (SLS-3).
-		this.catalogue = new CommandCatalogue(() => this.vaultPath(), catalogue ?? {}, () => this.requestSave());
+		this.catalogue = new CommandCatalogue(() => this.vaultPath(), isRecord(catalogue) ? catalogue : {}, () => this.requestSave());
 		this.app.workspace.onLayoutReady(() => void this.catalogue.scan());
 		// ~/.claude isn't watched; check it when Obsidian regains focus (SLS-4).
 		this.registerDomEvent(window, "focus", () => this.catalogue.scanIfStale());

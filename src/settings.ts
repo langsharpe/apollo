@@ -1,10 +1,11 @@
 import type { EffortLevel } from "@anthropic-ai/claude-agent-sdk";
 import { Notice, PluginSettingTab, SettingGroup, SettingPage, type App, type SettingDefinitionItem, type SettingDefinitionPage } from "obsidian";
 import { resolveShellEnv } from "./cli";
-import { EFFORT_LEVELS, modelOptions, PERMISSION_MODES, type ChatPermissionMode } from "./chat-options";
+import { EFFORT_LEVELS, modelOptions, oneOf, PERMISSION_MODES, type ChatPermissionMode } from "./chat-options";
+import { isRecord, strings } from "./format";
 import type ApolloPlugin from "./main";
 import { OBSIDIAN_TOOLS } from "./vault-tools";
-import { FILE_PLACEHOLDER, newWorkflow, workflowName, workflowPreview, type Workflow } from "./workflows";
+import { FILE_PLACEHOLDER, loadWorkflow, newWorkflow, workflowName, workflowPreview, type Workflow } from "./workflows";
 
 /** Where new chats open (TAB-2). */
 export const CHAT_PLACEMENTS = {
@@ -87,6 +88,41 @@ export const DEFAULT_SETTINGS: ApolloSettings = {
 	icon: "bot-message-square",
 	workflows: [],
 };
+
+/**
+ * Settings from `data.json`. A value that isn't valid, such as an option a
+ * later version dropped or a hand-edited one, falls back to its default, and
+ * keys Apollo no longer uses are left out, so the next save removes them.
+ */
+export function loadSettings(saved: Record<string, unknown>): ApolloSettings {
+	const text = (key: "cliPath" | "defaultModel" | "outputStyle"): string => {
+		const value = saved[key];
+		return typeof value === "string" ? value : DEFAULT_SETTINGS[key];
+	};
+	const flag = (key: "obsidianTools" | "presentFocus" | "autoPresent" | "showWork"): boolean => {
+		const value = saved[key];
+		return typeof value === "boolean" ? value : DEFAULT_SETTINGS[key];
+	};
+	const { idleTimeoutMinutes, disabledObsidianTools, workflows } = saved;
+	return {
+		cliPath: text("cliPath"),
+		defaultPermissionMode: oneOf(PERMISSION_MODES, saved.defaultPermissionMode) ?? DEFAULT_SETTINGS.defaultPermissionMode,
+		defaultModel: text("defaultModel") || DEFAULT_SETTINGS.defaultModel,
+		defaultEffort: oneOf(EFFORT_LEVELS, saved.defaultEffort) ?? DEFAULT_SETTINGS.defaultEffort,
+		outputStyle: text("outputStyle"),
+		openChatsIn: oneOf(CHAT_PLACEMENTS, saved.openChatsIn) ?? DEFAULT_SETTINGS.openChatsIn,
+		idleTimeoutMinutes:
+			typeof idleTimeoutMinutes === "number" && idleTimeoutMinutes >= 0 ? idleTimeoutMinutes : DEFAULT_SETTINGS.idleTimeoutMinutes,
+		obsidianTools: flag("obsidianTools"),
+		disabledObsidianTools: strings(disabledObsidianTools),
+		presentPlacement: oneOf(PRESENT_PLACEMENTS, saved.presentPlacement) ?? DEFAULT_SETTINGS.presentPlacement,
+		presentFocus: flag("presentFocus"),
+		autoPresent: flag("autoPresent"),
+		showWork: flag("showWork"),
+		icon: oneOf(APOLLO_ICONS, saved.icon) ?? DEFAULT_SETTINGS.icon,
+		workflows: Array.isArray(workflows) ? workflows.filter(isRecord).map(loadWorkflow) : [],
+	};
+}
 
 /** Control keys for per-tool toggles, which are stored in `disabledObsidianTools`. */
 const TOOL_KEY = "obsidianTool:";

@@ -9,12 +9,23 @@ import {
 	type SessionMessage,
 } from "@anthropic-ai/claude-agent-sdk";
 import { Events, type EventRef } from "obsidian";
+import { isRecord, strings } from "./format";
 
 /** What the plugin stores about sessions. Transcripts and titles stay in Claude Code's files. */
 export interface SessionMeta {
 	pinned: string[];
 	/** Fork's session ID to the session it was forked from. */
 	forkedFrom: Record<string, string>;
+}
+
+/** The stored data about sessions, without anything invalid. */
+export function loadSessionMeta(saved: unknown): SessionMeta {
+	const { pinned, forkedFrom } = isRecord(saved) ? saved : {};
+	const forks = Object.entries(isRecord(forkedFrom) ? forkedFrom : {});
+	return {
+		pinned: strings(pinned),
+		forkedFrom: Object.fromEntries(forks.filter((fork): fork is [string, string] => typeof fork[1] === "string")),
+	};
 }
 
 /**

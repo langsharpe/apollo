@@ -1,5 +1,10 @@
 /** Small text helpers shared across views and tools. */
 
+/** A plain object, for reading saved data whose shape isn't certain. */
+export function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /** The message of a thrown value, whatever it is. */
 export function errorMessage(err: unknown): string {
 	return err instanceof Error ? err.message : String(err);
@@ -27,4 +32,9 @@ export function formatDuration(ms: number): string {
 /** An agent's totals: "5 tools · 30s". */
 export function agentTotals(toolUses: number, durationMs: number): string {
 	return [toolUses ? plural(toolUses, "tool") : "", durationMs ? formatDuration(durationMs) : ""].filter(Boolean).join(" · ");
+}
+
+/** The strings in a saved list, or none if it isn't a list. */
+export function strings(value: unknown): string[] {
+	return Array.isArray(value) ? value.filter((v) => typeof v === "string") : [];
 }
