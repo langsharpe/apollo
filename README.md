@@ -2,7 +2,7 @@
 
 Obsidian plugin that runs Claude Code inside the vault. See [spec.md](spec.md).
 
-Desktop only. Requires Obsidian 1.13.0 or later.
+Desktop only. Requires Obsidian 1.13.1 or later.
 
 ## Build
 

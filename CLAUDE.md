@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Apollo is a desktop-only Obsidian plugin (Obsidian 1.13.0+) that runs Claude Code inside a vault through `@anthropic-ai/claude-agent-sdk`. `spec.md` is the source of truth for requirements; the IDs in code comments (`TAB-6`, `HIST-3a`, `SLS-5`, `OBS-13`, `RND-8`, …) refer to its tables. `docs/m*-findings.md` and `docs/progress.md` record verified SDK and Claude Code behaviour per milestone. Check them before assuming how the SDK behaves.
+Apollo is a desktop-only Obsidian plugin (Obsidian 1.13.1+) that runs Claude Code inside a vault through `@anthropic-ai/claude-agent-sdk`. `spec.md` is the source of truth for requirements; the IDs in code comments (`TAB-6`, `HIST-3a`, `SLS-5`, `OBS-13`, `RND-8`, …) refer to its tables. `docs/m*-findings.md` and `docs/progress.md` record verified SDK and Claude Code behaviour per milestone. Check them before assuming how the SDK behaves.
 
 ## Commands
 
