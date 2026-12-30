@@ -1,0 +1,58 @@
+# Builds a pushed version tag and puts the files Obsidian downloads in a draft
+# release, with attestations that they were built here from that commit.
+# Nothing is public until the draft is published by hand.
+name: Release
+
+on:
+  push:
+    tags: ["*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # Obsidian finds a release by a tag equal to the manifest's version.
+      - name: Check the tag and versions match
+        run: |
+          for version in \
+            "$(jq -r .version manifest.json)" \
+            "$(jq -r .version package.json)" \
+            "$(jq -r .version package-lock.json)"; do
+            if [ "$version" != "$TAG" ]; then
+              echo "::error::Tag $TAG doesn't match version $version"
+              exit 1
+            fi
+          done
+          if [ "$(jq -r --arg v "$TAG" '.[$v]' versions.json)" != "$(jq -r .minAppVersion manifest.json)" ]; then
+            echo "::error::versions.json needs an entry for $TAG with the manifest's minAppVersion"
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+      - uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes "" main.js manifest.json styles.css

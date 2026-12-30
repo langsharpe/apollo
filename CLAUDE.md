@@ -74,4 +74,4 @@ Aborting can end the SDK stream quietly instead of throwing, so check `signal.ab
 - In `styles.css`, use logical properties (`margin-inline-start`, not `margin-left`) so right-to-left interfaces mirror, and add elements holding people's or Claude's text to the `unicode-bidi: plaintext` rule.
 - Use Obsidian's public API where possible. Internals live in `obsidian/obsidian-internals.ts`, typed as optional, and must tolerate being missing.
 - User-facing behaviour is documented in `README.md` (Usage). Update it, and `spec.md` when requirements change, in the same commit as the feature.
-- Releases bump the version in `manifest.json`, `package.json`, `package-lock.json` and add an entry to `versions.json` (commit "Release x.y.z").
+- Releases bump the version in `manifest.json`, `package.json` and `package-lock.json` (both entries) and add an entry to `versions.json` with the manifest's `minAppVersion` (commit "Release x.y.z"). Then tag that commit on `main` `x.y.z`, with no `v`, and push the tag. `.github/workflows/release.yml` checks the versions, builds, attests the files and makes a draft release; write its notes and publish it by hand.

@@ -16,6 +16,12 @@ Desktop only. Requires Obsidian 1.13.1 or later, and [Claude Code](https://code.
 
 **Closed source parts.** Claude Code is closed source and isn't included with Apollo. Apollo does include Anthropic's Agent SDK, which is also closed source. See [Licence](#licence).
 
+## Install
+
+1. Install [Claude Code](https://code.claude.com/docs/en/setup) and sign in by running `claude` in a terminal.
+2. Download `manifest.json`, `main.js` and `styles.css` from the [latest release](https://github.com/langsharpe/apollo/releases/latest) into `<vault>/.obsidian/plugins/apollo/`.
+3. Restart Obsidian and turn on **Apollo** under Settings → Community plugins.
+
 ## Build
 
 ```sh
@@ -94,7 +100,7 @@ You can also ask Claude to make or change a workflow from a chat. It reads your 
 
 ### Obsidian tools
 
-Claude also gets **Obsidian tools** that work through Obsidian's own API, inside the plugin: `vault_links` (links, backlinks and unresolved links), `vault_outline`, `vault_frontmatter` and `vault_tags` (property edits written by Obsidian), `vault_query` (find notes by tags, folder, properties and links), `vault_move` (renames that update links, or says which notes still link to the old name when Obsidian's "Automatically update internal links" is off), `vault_trash` (follows your Deleted files setting), `workspace_context` (active note, open tabs, selection) `workflow_list` and `workflow_save` (your [workflows](#workflows)) and `workspace_present`, which opens a note beside the chat without taking focus. Repeated presents reuse one pane, marked with Apollo's icon on its tab; pin it to keep it. Bridges to Templater or core Templates, Daily notes and Bases appear when those are enabled. Read-only tools run without asking; the rest follow the permission mode. Moves, trashes and property edits show a before/after summary in the chat. Settings → Obsidian tools turns them off, individually or all at once, and sets where presented notes open, how many per turn, and whether notes Claude creates open automatically.
+Claude also gets **Obsidian tools** that work through Obsidian's own API, inside the plugin: `vault_links` (links, backlinks and unresolved links), `vault_outline`, `vault_frontmatter` and `vault_tags` (property edits written by Obsidian), `vault_query` (find notes by tags, folder, properties and links), `vault_move` (renames that update links, or says which notes still link to the old name when Obsidian's "Automatically update internal links" is off), `vault_trash` (follows your Deleted files setting), `workspace_context` (active note, open tabs, selection), `workflow_list` and `workflow_save` (your [workflows](#workflows)) and `workspace_present`, which opens a note beside the chat without taking focus. Repeated presents reuse one pane, marked with Apollo's icon on its tab; pin it to keep it. Bridges to Templater or core Templates, Daily notes and Bases appear when those are enabled. Read-only tools run without asking; the rest follow the permission mode. Moves, trashes and property edits show a before/after summary in the chat. Settings → Obsidian tools turns them off, individually or all at once, and sets where presented notes open and whether notes Claude creates open automatically.
 
 ### Bundling
 
@@ -112,10 +118,6 @@ node scripts/probe-m3.mts --turns   # also slash commands, skills and quoted @-m
 node scripts/probe-m5.mts           # in-process MCP server next to project servers and strict mode, no model calls
 node scripts/probe-m5.mts --turns   # also alwaysLoad vs deferred tools, allowedTools, tool errors (Haiku turns)
 ```
-
-## Install elsewhere
-
-Copy `manifest.json`, `main.js` and `styles.css` into `<vault>/.obsidian/plugins/apollo/`, then enable **Apollo** under Settings → Community plugins.
 
 ## Licence
 
