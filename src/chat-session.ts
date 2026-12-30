@@ -17,7 +17,7 @@ export interface ChatSessionHandlers {
 	/** The process was stopped after sitting idle. The next message resumes the session. */
 	released(): void;
 	/** A Write is about to run. */
-	beforeWrite(toolUseId: string, input: Record<string, unknown>): void;
+	beforeWrite: (toolUseId: string, input: Record<string, unknown>) => void;
 }
 
 /**

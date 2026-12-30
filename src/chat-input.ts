@@ -192,9 +192,9 @@ export class ChatInput {
 		const before = value.slice(0, start);
 		// SLS-1: "/" at the start or after whitespace. CTX-1: "@" likewise, or after a bracket.
 		const slash = /(?:^|\s)\/(\S*)$/.exec(before);
-		if (slash) return { kind: "slash", from: start - slash[1]!.length - 1, to: start, query: slash[1]! };
+		if (slash) return { kind: "slash", from: start - slash[1].length - 1, to: start, query: slash[1] };
 		const at = /(?:^|[\s([])@([^\s"]*)$/.exec(before);
-		if (at) return { kind: "file", from: start - at[1]!.length - 1, to: start, query: at[1]! };
+		if (at) return { kind: "file", from: start - at[1].length - 1, to: start, query: at[1] };
 		return null;
 	}
 
@@ -388,7 +388,7 @@ export class ChatInput {
 			if ((drag.type === "file" || drag.type === "folder") && drag.file) return { vault: [drag.file], outside: [] };
 			if (drag.type === "files" && drag.files) return { vault: drag.files, outside: [] };
 			if (drag.type === "link" && drag.linktext) {
-				const file = metadataCache.getFirstLinkpathDest(drag.linktext.split("#")[0]!, drag.sourcePath ?? "");
+				const file = metadataCache.getFirstLinkpathDest(drag.linktext.split("#")[0], drag.sourcePath ?? "");
 				if (file) return { vault: [file], outside: [] };
 			}
 		}
@@ -427,7 +427,7 @@ export class ChatInput {
 			}
 		}
 		const link = /^!?\[\[([^\]|#]+)/.exec(text);
-		if (link) return this.app.metadataCache.getFirstLinkpathDest(link[1]!, "");
+		if (link) return this.app.metadataCache.getFirstLinkpathDest(link[1], "");
 		return null;
 	}
 
@@ -435,7 +435,7 @@ export class ChatInput {
 		const { selectionStart: start, selectionEnd: end, value } = this.el;
 		let insert = text;
 		if (spaced) {
-			if (start > 0 && !/\s/.test(value[start - 1]!)) insert = ` ${insert}`;
+			if (start > 0 && !/\s/.test(value[start - 1])) insert = ` ${insert}`;
 			if (!/^\s/.test(value.slice(end))) insert = `${insert} `;
 		}
 		this.replaceRange(start, end, insert);
@@ -456,7 +456,7 @@ export class ChatInput {
 		const text = this.el.value;
 		const marks: { from: number; to: number; cls: string; title?: string }[] = [];
 		const command = /^\/(\S+)/.exec(text);
-		if (command && this.plugin.catalogue.get(command[1]!)) marks.push({ from: 0, to: command[0].length, cls: "is-command" });
+		if (command && this.plugin.catalogue.get(command[1])) marks.push({ from: 0, to: command[0].length, cls: "is-command" });
 		for (const ref of findReferences(text, this.app, this.plugin.vaultPath())) marks.push({ from: ref.from, to: ref.to, cls: ref.folder ? "is-ref is-folder" : "is-ref" });
 		const outside: string[] = [];
 		for (const p of [...this.outside]) {
@@ -483,7 +483,7 @@ export class ChatInput {
 			last = m.to;
 		}
 		// A trailing newline needs something after it to take up a line.
-		el.appendText(`${text.slice(last)}​`);
+		el.appendText(`${text.slice(last)}\u200b`);
 		el.scrollTop = this.el.scrollTop;
 
 		this.warningEl.empty();

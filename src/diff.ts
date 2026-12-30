@@ -38,7 +38,7 @@ export function diffLines(before: string, after: string): DiffLine[] {
 	const lcs = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
 	for (let i = n - 1; i >= 0; i--) {
 		for (let j = m - 1; j >= 0; j--) {
-			lcs[i]![j] = midA[i] === midB[j] ? lcs[i + 1]![j + 1]! + 1 : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!);
+			lcs[i][j] = midA[i] === midB[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
 		}
 	}
 	const mid: DiffLine[] = [];
@@ -46,16 +46,16 @@ export function diffLines(before: string, after: string): DiffLine[] {
 	let j = 0;
 	while (i < n && j < m) {
 		if (midA[i] === midB[j]) {
-			mid.push({ kind: "same", text: midA[i++]! });
+			mid.push({ kind: "same", text: midA[i++] });
 			j++;
-		} else if (lcs[i + 1]![j]! >= lcs[i]![j + 1]!) {
-			mid.push({ kind: "del", text: midA[i++]! });
+		} else if (lcs[i + 1][j] >= lcs[i][j + 1]) {
+			mid.push({ kind: "del", text: midA[i++] });
 		} else {
-			mid.push({ kind: "add", text: midB[j++]! });
+			mid.push({ kind: "add", text: midB[j++] });
 		}
 	}
-	while (i < n) mid.push({ kind: "del", text: midA[i++]! });
-	while (j < m) mid.push({ kind: "add", text: midB[j++]! });
+	while (i < n) mid.push({ kind: "del", text: midA[i++] });
+	while (j < m) mid.push({ kind: "add", text: midB[j++] });
 	return [...head, ...mid, ...tail];
 }
 

@@ -36,7 +36,7 @@ export function displayPrompt(text: string): string {
 	const command = /<command-name>([^<]*)<\/command-name>/.exec(stripped);
 	if (command) {
 		const args = /<command-args>([^<]*)<\/command-args>/.exec(stripped)?.[1]?.trim();
-		const name = command[1]!.trim();
+		const name = command[1].trim();
 		return `${name.startsWith("/") ? name : `/${name}`}${args ? ` ${args}` : ""}`;
 	}
 	if (/^<(local-command-\w+|command-message|bash-\w+|task-notification)>/.test(stripped) || stripped.startsWith("Caveat: The messages below")) return "";

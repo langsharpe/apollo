@@ -15,5 +15,5 @@ const COMMAND_PATTERN = new RegExp(`^/(${APOLLO_COMMANDS.map((e) => e.name).join
 /** An Apollo command in the input, with its trimmed argument, or null if the text is anything else. */
 export function parseApolloCommand(text: string): { name: string; arg: string } | null {
 	const m = COMMAND_PATTERN.exec(text);
-	return m ? { name: m[1]!, arg: m[2]?.trim() ?? "" } : null;
+	return m ? { name: m[1], arg: m[2]?.trim() ?? "" } : null;
 }

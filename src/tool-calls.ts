@@ -26,6 +26,9 @@ export interface VaultToolEntry {
 	progress(p: ProgressText): string;
 }
 
+/** One end of a move, for its summary. */
+const movePath = (value: unknown, vaultPath: string) => shorten(typeof value === "string" ? value : "", vaultPath, 55);
+
 /** Apollo's Obsidian tools (OBS-13). Keyed by `ToolName`, so adding a tool without an entry fails to compile. */
 const VAULT_TOOLS: Record<ToolName, VaultToolEntry> = {
 	vault_links: { label: "Links", kind: "inspect", progress: (p) => target("Reading links of", p.str("path")) },
@@ -44,7 +47,7 @@ const VAULT_TOOLS: Record<ToolName, VaultToolEntry> = {
 		label: "Move",
 		kind: "move",
 		changes: true,
-		summary: (input, vaultPath) => `${shorten(String(input.from ?? ""), vaultPath, 55)} → ${shorten(String(input.to ?? ""), vaultPath, 55)}`,
+		summary: (input, vaultPath) => `${movePath(input.from, vaultPath)} → ${movePath(input.to, vaultPath)}`,
 		progress: (p) => target("Moving", p.str("from")),
 	},
 	vault_trash: { label: "Trash", kind: "trash", changes: true, progress: (p) => target("Trashing", p.str("path")) },
@@ -101,7 +104,7 @@ const TOOL_KINDS: Record<string, Kind> = {
 
 /** What a Claude Code tool does, by name. Anything unlisted is "other". */
 export function toolKind(name: string): Kind {
-	return Object.hasOwn(TOOL_KINDS, name) ? TOOL_KINDS[name]! : "other";
+	return Object.hasOwn(TOOL_KINDS, name) ? TOOL_KINDS[name] : "other";
 }
 
 export function filePath(input: Record<string, unknown>): string | null {
@@ -139,7 +142,7 @@ export function summariseCalls(calls: readonly CallSummary[], thought = false): 
 
 /** A getter for string fields of a tool's input, shortened for a progress line. */
 export function inputText(input: Record<string, unknown>, vaultPath: string): (key: string) => string {
-	return (key) => (typeof input[key] === "string" ? shorten(input[key] as string, vaultPath, 60) : "");
+	return (key) => (typeof input[key] === "string" ? shorten(input[key], vaultPath, 60) : "");
 }
 
 /** "Reading notes/a.md": what a running call is doing. */

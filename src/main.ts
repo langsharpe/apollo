@@ -50,7 +50,7 @@ export default class ApolloPlugin extends Plugin {
 	private readonly requestSave = debounce(() => void this.save(), 1000, true);
 
 	override async onload(): Promise<void> {
-		const { sessionMeta, catalogue, ...settings }: PluginData = (await this.loadData()) ?? {};
+		const { sessionMeta, catalogue, ...settings } = ((await this.loadData()) as PluginData | null) ?? {};
 		this.settings = { ...DEFAULT_SETTINGS, ...settings };
 		// An icon since dropped from the list falls back to the default.
 		if (!(this.settings.icon in APOLLO_ICONS)) this.settings.icon = DEFAULT_SETTINGS.icon;
@@ -411,13 +411,13 @@ export default class ApolloPlugin extends Plugin {
 				const messages = await this.store.messages(sessionId);
 				const index = messages.findIndex((m) => m.uuid === at.uuid);
 				if (index === -1) throw new Error("That message isn't in the saved transcript yet.");
-				draft = userPrompt(messages[index]!.message);
+				draft = userPrompt(messages[index].message);
 				// Forking before the first message is just a new chat.
 				if (index === 0) {
 					await this.openChat({ draft });
 					return;
 				}
-				upTo = messages[index - 1]!.uuid;
+				upTo = messages[index - 1].uuid;
 			}
 			const forkId = await this.store.fork(sessionId, upTo);
 			await this.openChat({ sessionId: forkId, draft });
@@ -591,7 +591,7 @@ export default class ApolloPlugin extends Plugin {
 		const active = this.app.workspace.getActiveViewOfType(ChatView)?.leaf;
 		const index = active ? leaves.indexOf(active) : -1;
 		const next = index === -1 ? (step === 1 ? 0 : leaves.length - 1) : (index + step + leaves.length) % leaves.length;
-		await this.focusLeaf(leaves[next]!);
+		await this.focusLeaf(leaves[next]);
 	}
 
 	private async focusLeaf(leaf: WorkspaceLeaf): Promise<void> {

@@ -179,7 +179,7 @@ function toolDefinitions(host: ToolHost) {
 				const unresolved = Object.entries(unresolvedLinks[file.path] ?? {}).map(([link, count]) => ({ link, count }));
 				const backlinks = Object.entries(resolvedLinks)
 					.filter(([source, targets]) => source !== file.path && targets[file.path])
-					.map(([source, targets]) => ({ path: source, count: targets[file.path]! }));
+					.map(([source, targets]) => ({ path: source, count: targets[file.path] }));
 				return json({ path: file.path, outgoing, unresolved, backlinks });
 			}),
 			{ ...ro("Note links"), alwaysLoad: alwaysLoad("vault_links") },
@@ -680,12 +680,16 @@ function tagList(value: unknown): string[] {
 	return raw.map((t) => t.trim().replace(/^#+/, "")).filter(Boolean);
 }
 
+function isScalar(value: unknown): value is string | number | boolean {
+	return typeof value === "string" || typeof value === "number" || typeof value === "boolean";
+}
+
 function matchesValue(actual: unknown, want: unknown): boolean {
 	if (Array.isArray(want)) return want.every((w) => matchesValue(actual, w));
 	if (Array.isArray(actual)) return actual.some((a) => matchesValue(a, want));
 	if (typeof actual === "string" && typeof want === "string") return actual.toLowerCase() === want.toLowerCase();
-	if (actual === null || actual === undefined || typeof actual === "object") return same(actual, want);
-	return String(actual) === String(want);
+	if (isScalar(actual) && isScalar(want)) return String(actual) === String(want);
+	return same(actual, want);
 }
 
 function same(a: unknown, b: unknown): boolean {

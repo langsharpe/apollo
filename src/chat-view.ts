@@ -645,7 +645,7 @@ export class ChatView extends ItemView {
 			for (const q of this.queued) this.transcript.el.appendChild(q.el).removeClass("is-queued");
 			const bubbles = this.queued.map((q) => q.el);
 			this.queued = [];
-			if (!this.scroller.following) this.scroller.anchorAtTop(bubbles[0]!);
+			if (!this.scroller.following) this.scroller.anchorAtTop(bubbles[0]);
 			void this.send(text, bubbles);
 		} else {
 			this.refreshStatus();

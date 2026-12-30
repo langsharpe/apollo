@@ -1,4 +1,4 @@
-import { TFile, WorkspaceTabs, resolveSubpath, type WorkspaceSplit, setIcon, setTooltip, type App, type EventRef, type WorkspaceLeaf } from "obsidian";
+import { TFile, WorkspaceTabs, resolveSubpath, setIcon, setTooltip, type App, type EventRef, type WorkspaceLeaf } from "obsidian";
 import { plural } from "./format";
 import { isInSidebar, leafFilePath } from "./workspace";
 import { indexInTabGroup, leafActiveTime, tabHeaderEl } from "./obsidian-internals";
@@ -209,8 +209,7 @@ export class Presenter {
 
 	/** A new tab right after `leaf`, in its tab group. */
 	private tabAfter(leaf: WorkspaceLeaf): WorkspaceLeaf {
-		// The public signature asks for a split, but a tab group works.
-		const group = leaf.parent as unknown as WorkspaceSplit;
+		const group = leaf.parent;
 		const index = indexInTabGroup(group, leaf);
 		return this.app.workspace.createLeafInParent(group, index === -1 ? 0 : index + 1);
 	}

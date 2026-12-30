@@ -16,7 +16,7 @@ npx tsc --noEmit   # type-check only
 npm run lint    # ESLint with Obsidian's plugin rules (what the community directory review runs)
 ```
 
-There are no unit tests. `npm run build` (the type-check) is the check to run. `npm run lint` still reports the findings listed in `plan.md` (G6); don't add new ones.
+There are no unit tests. `npm run build` (the type-check) and `npm run lint` are the checks to run. Lint has no errors; its remaining warnings are open items in `plan.md` (section J), so don't add new ones.
 
 Two TypeScripts are installed, because typescript-eslint can't run on TypeScript 7: `@typescript/native` is TypeScript 7 and provides `tsc`, and `typescript` is TypeScript 6, used only by the linter. ESLint stays on 9 until the plugins that `eslint-plugin-obsidianmd` depends on accept 10.
 

@@ -131,7 +131,7 @@ export class Transcript {
 
 	startText(): void {
 		this.finishStreaming();
-		const stream = new MarkdownStream(this.assistantMessage(() => stream.markdown), (text, out, component) => this.renderMarkdown(text, out, component), this.host.component);
+		const stream: MarkdownStream = new MarkdownStream(this.assistantMessage(() => stream.markdown), (text, out, component) => this.renderMarkdown(text, out, component), this.host.component);
 		this.textStream = stream;
 		this.textStarted = Date.now();
 	}

@@ -21,6 +21,7 @@ export interface CardContext {
 }
 
 // Plain text only: escalation reasons may carry ANSI escapes.
+// eslint-disable-next-line no-control-regex -- an ANSI escape starts with the ESC control character
 const ANSI = /\x1b\[[0-9;?]*[ -/]*[@-~]/g;
 const plain = (text: string) => text.replace(ANSI, "");
 
@@ -204,8 +205,9 @@ function renderQuestions(card: HTMLElement, ctx: CardContext, req: PermissionReq
 
 		other.addEventListener("input", () => {
 			const before = other.offsetHeight;
-			other.style.height = "auto";
-			other.style.height = `${other.scrollHeight}px`;
+			// Back to its natural height first, so it can shrink too.
+			other.setCssProps({ "--apollo-answer-height": "" });
+			other.setCssProps({ "--apollo-answer-height": `${other.scrollHeight}px` });
 			// Long dictation grows the box; keep the buttons below it on screen.
 			if (other.offsetHeight !== before) footer.scrollIntoView({ block: "nearest" });
 			// For a single choice, your own answer replaces the picked option.
@@ -290,7 +292,7 @@ function renderQuestions(card: HTMLElement, ctx: CardContext, req: PermissionReq
 			return;
 		}
 		const answers: Record<string, string> = {};
-		questions.forEach((q, qi) => (answers[q.question] = pages[qi]!.read()));
+		questions.forEach((q, qi) => (answers[q.question] = pages[qi].read()));
 		finish({ behavior: "allow", updatedInput: { ...req.input, answers } }, `Answered: ${Object.values(answers).join("; ")}`);
 	}
 
@@ -307,7 +309,7 @@ function renderQuestions(card: HTMLElement, ctx: CardContext, req: PermissionReq
 
 /** Shows what a tool call will do: a command, a diff, or the raw input. */
 async function renderToolInput(el: HTMLElement, ctx: CardContext, toolName: string, input: Record<string, unknown>): Promise<void> {
-	const str = (key: string) => (typeof input[key] === "string" ? (input[key] as string) : undefined);
+	const str = (key: string) => (typeof input[key] === "string" ? input[key] : undefined);
 	const filePath = str("file_path") ?? str("notebook_path");
 	if (filePath) renderPath(el, ctx, filePath);
 

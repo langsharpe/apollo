@@ -74,10 +74,10 @@ export function findReferences(text: string, app: App, vaultPath: string): Refer
 	const refs: Reference[] = [];
 	for (const m of text.matchAll(TOKEN)) {
 		const start = m.index;
-		if (start > 0 && !BOUNDARY.test(text[start - 1]!)) continue;
+		if (start > 0 && !BOUNDARY.test(text[start - 1])) continue;
 		const mention = m[1] === "@";
 		const quoted = m[2] !== undefined;
-		let raw = quoted ? m[2]! : m[3]!;
+		let raw = quoted ? m[2] : m[3];
 		let end = start + m[0].length;
 		if (!mention && !quoted && !/[/.]/.test(raw)) continue;
 		let ref = resolveReference(raw, app, vaultPath);
@@ -180,7 +180,7 @@ export function renderWithReferences(el: HTMLElement, text: string, app: App, va
 		if (link.url) {
 			el.createEl("a", { cls: "external-link", text: label, href: link.url, attr: { target: "_blank", rel: "noopener nofollow" } });
 		} else {
-			const linkpath = link.wikilink!.split(/[#^]/)[0]!.trim();
+			const linkpath = link.wikilink!.split(/[#^]/)[0].trim();
 			const resolved = !linkpath || app.metadataCache.getFirstLinkpathDest(linkpath, "");
 			const a = el.createEl("a", { cls: "internal-link", text: label, href: link.wikilink });
 			a.dataset.href = link.wikilink;

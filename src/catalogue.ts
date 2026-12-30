@@ -327,10 +327,10 @@ async function listFiles(root: ScanRoot): Promise<string[]> {
 
 function toEntry(root: ScanRoot, file: string, text: string, mtime: number): CatalogueEntry | null {
 	const { data, body } = frontmatter(text);
-	const str = (key: string) => (typeof data[key] === "string" ? (data[key] as string).trim() : "");
+	const str = (key: string) => (typeof data[key] === "string" ? data[key].trim() : "");
 	let name: string;
 	if (root.kind === "skill") {
-		const dir = relative(root.dir, file).split(sep)[0]!;
+		const dir = relative(root.dir, file).split(sep)[0];
 		name = str("name") || dir;
 	} else {
 		// Nested folders become namespaces: commands/group/nested.md is /group:nested.
@@ -357,7 +357,7 @@ function frontmatter(text: string): { data: Record<string, unknown>; body: strin
 	if (!m) return { data: {}, body: text };
 	let data: unknown = null;
 	try {
-		data = parseYaml(m[1]!);
+		data = parseYaml(m[1]);
 	} catch {
 		// Malformed frontmatter: treat the file as having none.
 	}
@@ -385,7 +385,7 @@ async function enabledPlugins(vault: string, home: string): Promise<{ name: stri
 		const install = installs.find((i) => !i.projectPath || i.projectPath === vault) ?? installs[0];
 		if (!install?.installPath) continue;
 		const manifest = await readJson<{ name?: string }>(join(install.installPath, ".claude-plugin", "plugin.json"));
-		plugins.push({ name: manifest?.name || key.split("@")[0]!, path: install.installPath });
+		plugins.push({ name: manifest?.name || key.split("@")[0], path: install.installPath });
 	}
 	return plugins;
 }
@@ -427,7 +427,7 @@ function fromReported(c: SlashCommand, skills: Set<string>): CatalogueEntry {
 		argumentHint: c.argumentHint,
 		kind,
 		source,
-		...(source === "plugin" ? { plugin: c.name.split(":")[0]! } : {}),
+		...(source === "plugin" ? { plugin: c.name.split(":")[0] } : {}),
 	};
 }
 

@@ -84,7 +84,7 @@ export function viewTitleEl(view: View): HTMLElement | undefined {
 
 /** A deferred view's icon and title, which are writable, or undefined for a loaded view that has neither. */
 export function deferredHeader(view: View): DeferredViewInternals {
-	return view as View & DeferredViewInternals;
+	return view;
 }
 
 /** A value from `.obsidian/app.json`, such as `readableLineLength`. */

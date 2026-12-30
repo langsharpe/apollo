@@ -636,6 +636,7 @@
 
 .apollo-question-other {
 	width: 100%;
+	height: var(--apollo-answer-height, auto);
 	min-height: 2.5em;
 	max-height: 30vh;
 	resize: none;
