@@ -12,12 +12,12 @@ import {
 	type TAbstractFile,
 } from "obsidian";
 import { z } from "zod";
-import { errorMessage, plural, truncate } from "./format";
+import { errorMessage, plural, truncate } from "../ui/format";
 import { leafFilePath } from "./workspace";
 import { cliHandler, communityPlugin, internalPlugin, vaultConfig } from "./obsidian-internals";
 import type { PresentRequest } from "./presenter";
 import { quotePath, vaultRelative } from "./references";
-import { isRunnable, loadWorkflow, workflowName, workflowPreview, type Workflow } from "./workflows";
+import { isRunnable, loadWorkflow, workflowName, workflowPreview, type Workflow } from "../settings/workflows";
 
 /** The MCP server's name. Its tools reach Claude Code as `mcp__apollo__<tool>`. */
 export const VAULT_SERVER = "apollo";

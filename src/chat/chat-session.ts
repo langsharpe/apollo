@@ -1,11 +1,11 @@
 import { query, type CanUseTool, type EffortLevel, type PermissionMode, type Query, type SDKMessage, type SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
-import { resolveShellEnv } from "./cli";
+import { resolveShellEnv } from "../claude/cli";
 import type { ChatConfig } from "./chat-options";
-import { buildOptions } from "./config";
-import type ApolloPlugin from "./main";
-import type { Presenter } from "./presenter";
-import { AgentTasks } from "./tasks";
-import { createVaultServer } from "./vault-tools";
+import { buildOptions } from "../claude/config";
+import type ApolloPlugin from "../main";
+import type { Presenter } from "../obsidian/presenter";
+import { AgentTasks } from "../transcript/tasks";
+import { createVaultServer } from "../obsidian/vault-tools";
 
 export interface ChatSessionHandlers {
 	message(msg: SDKMessage): void;

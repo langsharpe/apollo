@@ -1,4 +1,4 @@
-import { agentTotals } from "./format";
+import { agentTotals } from "../ui/format";
 
 /** Content blocks as stored in transcripts, loosely typed. */
 export interface HistoryBlock {

@@ -2,7 +2,7 @@ import type { CanUseTool, PermissionMode, PermissionResult, PermissionUpdate } f
 import { readFile } from "node:fs/promises";
 import { MarkdownRenderer, type App, type Component } from "obsidian";
 import { diffLines, withContext } from "./diff";
-import { vaultRelative } from "./references";
+import { vaultRelative } from "../obsidian/references";
 
 export interface PermissionRequest {
 	toolName: string;

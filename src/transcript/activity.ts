@@ -1,7 +1,7 @@
 import { setIcon, setTooltip, type App } from "obsidian";
-import { plural } from "./format";
+import { plural } from "../ui/format";
 import { createToggleHeader } from "./collapsible";
-import { createReferenceEl, linkifyPaths, resolveReference } from "./references";
+import { createReferenceEl, linkifyPaths, resolveReference } from "../obsidian/references";
 import { filePath, inputText, progressText, shorten, summariseCalls, toolKind, toolSummary, vaultTool, type CallSummary, type Kind, type Step } from "./tool-calls";
 import type { WorkSection } from "./work";
 

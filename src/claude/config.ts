@@ -1,8 +1,8 @@
 import type { CanUseTool, Options } from "@anthropic-ai/claude-agent-sdk";
-import type { ChatConfig } from "./chat-options";
-import type { ApolloSettings } from "./settings";
+import type { ChatConfig } from "../chat/chat-options";
+import type { ApolloSettings } from "../settings/settings";
 import type { ShellEnv } from "./cli";
-import { VAULT_SERVER, type VaultServer } from "./vault-tools";
+import { VAULT_SERVER, type VaultServer } from "../obsidian/vault-tools";
 
 export interface ChatState extends ChatConfig {
 	sessionId: string | null;

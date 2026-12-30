@@ -1,6 +1,6 @@
 import type { TFile } from "obsidian";
-import { truncate } from "./format";
-import { formatReference } from "./references";
+import { truncate } from "../ui/format";
+import { formatReference } from "../obsidian/references";
 
 /** A saved prompt that runs on a note from its menus or its own command (WF-1). */
 export interface Workflow {

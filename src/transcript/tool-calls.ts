@@ -1,5 +1,5 @@
-import { plural, truncate } from "./format";
-import { VAULT_TOOL_PREFIX, type ToolName } from "./vault-tools";
+import { plural, truncate } from "../ui/format";
+import { VAULT_TOOL_PREFIX, type ToolName } from "../obsidian/vault-tools";
 
 /** What a tool call does, for a group's summary and progress line. */
 export type Kind = "read" | "inspect" | "edit" | "move" | "trash" | "search" | "present" | "command" | "fetch" | "web" | "agent" | "other";

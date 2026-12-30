@@ -1,8 +1,8 @@
 import { TFile, WorkspaceTabs, View, resolveSubpath, setIcon, setTooltip, type App, type EventRef, type WorkspaceLeaf } from "obsidian";
-import { plural } from "./format";
+import { plural } from "../ui/format";
 import { isInSidebar, leafFilePath } from "./workspace";
 import { indexInTabGroup, leafActiveTime, tabHeaderEl } from "./obsidian-internals";
-import type { ApolloSettings, PresentPlacement } from "./settings";
+import type { ApolloSettings, PresentPlacement } from "../settings/settings";
 
 /** Notes Claude can open in one turn (OBS-18). */
 const MAX_PRESENTS_PER_TURN = 3;

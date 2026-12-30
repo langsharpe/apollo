@@ -1,12 +1,12 @@
 import { homedir } from "node:os";
 import { Menu, TFolder, prepareFuzzySearch, renderResults, setIcon, type App, type Component, type SearchResult, type TAbstractFile } from "obsidian";
 import { sourceLabel, type CatalogueEntry } from "./catalogue";
-import { truncate } from "./format";
+import { truncate } from "../ui/format";
 import { InputMenu, type ChooseHow, type MenuRow } from "./input-menu";
-import type ApolloPlugin from "./main";
-import { draggedItem } from "./obsidian-internals";
-import { openFiles } from "./workspace";
-import { findReferences, formatReference, isAbsolutePath, vaultRelative } from "./references";
+import type ApolloPlugin from "../main";
+import { draggedItem } from "../obsidian/obsidian-internals";
+import { openFiles } from "../obsidian/workspace";
+import { findReferences, formatReference, isAbsolutePath, vaultRelative } from "../obsidian/references";
 
 export interface ChatInputHandlers {
 	submit(): void;

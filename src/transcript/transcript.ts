@@ -1,10 +1,10 @@
 import type { SDKAssistantMessage, SessionMessage } from "@anthropic-ai/claude-agent-sdk";
 import { Keymap, MarkdownRenderer, Notice, setIcon, setTooltip, type App, type Component, type WorkspaceLeaf } from "obsidian";
 import type { ActivityGroup } from "./activity";
-import type ApolloPlugin from "./main";
+import type ApolloPlugin from "../main";
 import { MarkdownStream } from "./markdown-stream";
-import type { Presenter } from "./presenter";
-import { linkifyPaths, openReference, renderWithReferences, vaultRelative } from "./references";
+import type { Presenter } from "../obsidian/presenter";
+import { linkifyPaths, openReference, renderWithReferences, vaultRelative } from "../obsidian/references";
 import type { AgentTasks } from "./tasks";
 import type { ThinkingBlock } from "./thinking";
 import { filePath, toolKind, type Step } from "./tool-calls";

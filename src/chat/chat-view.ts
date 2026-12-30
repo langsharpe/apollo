@@ -1,22 +1,22 @@
 import type { CanUseTool, EffortLevel, PermissionMode, PermissionResult, SDKMessage, SessionMessage } from "@anthropic-ai/claude-agent-sdk";
 import { ItemView, Menu, Notice, type TAbstractFile, type ViewStateResult, type WorkspaceLeaf } from "obsidian";
-import { resolveShellEnv } from "./cli";
+import { resolveShellEnv } from "../claude/cli";
 import { ChatInput } from "./chat-input";
 import { ChatToolbar } from "./chat-toolbar";
 import { ChatSession } from "./chat-session";
-import { agentTotals, errorMessage, formatDuration, isRecord, truncate } from "./format";
-import type ApolloPlugin from "./main";
-import { pickOne } from "./modals";
-import { onVaultConfigChanged, refreshTabHeader, tabHeaderEl, vaultConfig, viewTitleEl } from "./obsidian-internals";
-import { showPermissionCard } from "./permission-card";
-import { Presenter } from "./presenter";
-import { ProgressLine } from "./progress";
-import { sessionTitle } from "./sessions";
+import { agentTotals, errorMessage, formatDuration, isRecord, truncate } from "../ui/format";
+import type ApolloPlugin from "../main";
+import { pickOne } from "../ui/modals";
+import { onVaultConfigChanged, refreshTabHeader, tabHeaderEl, vaultConfig, viewTitleEl } from "../obsidian/obsidian-internals";
+import { showPermissionCard } from "../transcript/permission-card";
+import { Presenter } from "../obsidian/presenter";
+import { ProgressLine } from "../transcript/progress";
+import { sessionTitle } from "../sessions/sessions";
 import { parseApolloCommand } from "./apollo-commands";
 import { newChatConfig, type ChatConfig, EFFORT_LEVELS, effortOptions, nullIfDefault, oneOf, parseEffortArg, parseModeArg, PERMISSION_MODES, resolvedModelName } from "./chat-options";
-import { Transcript } from "./transcript";
-import { TranscriptScroller } from "./transcript-scroll";
-import { onWindowFocus } from "./workspace";
+import { Transcript } from "../transcript/transcript";
+import { TranscriptScroller } from "../transcript/transcript-scroll";
+import { onWindowFocus } from "../obsidian/workspace";
 
 export const CHAT_VIEW_TYPE = "apollo-chat";
 

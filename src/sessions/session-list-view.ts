@@ -1,9 +1,9 @@
 import type { SDKSessionInfo } from "@anthropic-ai/claude-agent-sdk";
 import { ExtraButtonComponent, ItemView, Menu, SearchComponent, debounce, prepareSimpleSearch, setIcon, setTooltip, type WorkspaceLeaf } from "obsidian";
-import { errorMessage } from "./format";
-import type ApolloPlugin from "./main";
+import { errorMessage } from "../ui/format";
+import type ApolloPlugin from "../main";
 import { sessionTitle } from "./sessions";
-import { onWindowFocus } from "./workspace";
+import { onWindowFocus } from "../obsidian/workspace";
 
 export const SESSION_LIST_VIEW_TYPE = "apollo-sessions";
 

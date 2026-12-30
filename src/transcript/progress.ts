@@ -1,7 +1,7 @@
 import type { SDKAPIRetryMessage } from "@anthropic-ai/claude-agent-sdk";
 import { setIcon, type Component } from "obsidian";
 import type { Step } from "./tool-calls";
-import { agentTotals, formatDuration, plural } from "./format";
+import { agentTotals, formatDuration, plural } from "../ui/format";
 import type { AgentTask } from "./tasks";
 
 /** What the progress line reports on, read fresh on every refresh. */

@@ -1,10 +1,10 @@
 import type { EffortLevel } from "@anthropic-ai/claude-agent-sdk";
 import { Notice, PluginSettingTab, SettingGroup, SettingPage, type App, type SettingDefinitionItem, type SettingDefinitionPage } from "obsidian";
-import { resolveShellEnv } from "./cli";
-import { EFFORT_LEVELS, modelOptions, oneOf, PERMISSION_MODES, type ChatPermissionMode } from "./chat-options";
-import { isRecord, strings } from "./format";
-import type ApolloPlugin from "./main";
-import { OBSIDIAN_TOOLS } from "./vault-tools";
+import { resolveShellEnv } from "../claude/cli";
+import { EFFORT_LEVELS, modelOptions, oneOf, PERMISSION_MODES, type ChatPermissionMode } from "../chat/chat-options";
+import { isRecord, strings } from "../ui/format";
+import type ApolloPlugin from "../main";
+import { OBSIDIAN_TOOLS } from "../obsidian/vault-tools";
 import { FILE_PLACEHOLDER, loadWorkflow, newWorkflow, uniqueWorkflowNames, workflowPreview, type Workflow } from "./workflows";
 
 /** Where new chats open (TAB-2). */

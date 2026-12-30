@@ -1,18 +1,18 @@
 import { FileSystemAdapter, Notice, Plugin, TFile, View, WorkspaceTabs, debounce, setIcon, type Editor, type Menu, type TAbstractFile, type WorkspaceLeaf } from "obsidian";
-import { CommandCatalogue, type CatalogueCache } from "./catalogue";
-import { CHAT_VIEW_TYPE, ChatView, NEW_CHAT_TITLE, type ChatViewState } from "./chat-view";
-import { userPrompt } from "./transcript-history";
-import type { ChatSession } from "./chat-session";
-import { errorMessage, isRecord } from "./format";
-import { confirmAction, pickFile, promptText } from "./modals";
-import { deferredHeader, menuSectionOrder, printHotkey, refreshTabHeader, setRibbonItemIcon, usedMenuSections } from "./obsidian-internals";
+import { CommandCatalogue, type CatalogueCache } from "./chat/catalogue";
+import { CHAT_VIEW_TYPE, ChatView, NEW_CHAT_TITLE, type ChatViewState } from "./chat/chat-view";
+import { userPrompt } from "./transcript/transcript-history";
+import type { ChatSession } from "./chat/chat-session";
+import { errorMessage, isRecord } from "./ui/format";
+import { confirmAction, pickFile, promptText } from "./ui/modals";
+import { deferredHeader, menuSectionOrder, printHotkey, refreshTabHeader, setRibbonItemIcon, usedMenuSections } from "./obsidian/obsidian-internals";
 
-import { formatSelection } from "./references";
-import { SESSION_LIST_VIEW_TYPE, SessionListView } from "./session-list-view";
-import { loadSessionMeta, SessionStore, type SessionMeta } from "./sessions";
-import { ApolloSettingTab, ApolloSettings, DEFAULT_SETTINGS, loadSettings, type ChatPlacement } from "./settings";
-import { isRunnable, usesFile, workflowName, workflowPrompt, type Workflow } from "./workflows";
-import { openFiles } from "./workspace";
+import { formatSelection } from "./obsidian/references";
+import { SESSION_LIST_VIEW_TYPE, SessionListView } from "./sessions/session-list-view";
+import { loadSessionMeta, SessionStore, type SessionMeta } from "./sessions/sessions";
+import { ApolloSettingTab, ApolloSettings, DEFAULT_SETTINGS, loadSettings, type ChatPlacement } from "./settings/settings";
+import { isRunnable, usesFile, workflowName, workflowPrompt, type Workflow } from "./settings/workflows";
+import { openFiles } from "./obsidian/workspace";
 
 /** What `save` writes to data.json. */
 interface PluginData extends ApolloSettings {

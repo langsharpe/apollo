@@ -9,7 +9,7 @@ import {
 	type SessionMessage,
 } from "@anthropic-ai/claude-agent-sdk";
 import { Events, type EventRef } from "obsidian";
-import { isRecord, strings } from "./format";
+import { isRecord, strings } from "../ui/format";
 
 /** What the plugin stores about sessions. Transcripts and titles stay in Claude Code's files. */
 export interface SessionMeta {

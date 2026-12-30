@@ -1,5 +1,5 @@
 import type { EffortLevel, ModelInfo, PermissionMode } from "@anthropic-ai/claude-agent-sdk";
-import type { ApolloSettings } from "./settings";
+import type { ApolloSettings } from "../settings/settings";
 
 /** Permission modes a chat can use (PRM-T1). Bypass is deliberately absent in v1. */
 export const PERMISSION_MODES = {
