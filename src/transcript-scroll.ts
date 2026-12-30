@@ -151,6 +151,6 @@ export class TranscriptScroller {
 		}
 		if (room === this.spacer) return;
 		this.spacer = room;
-		el.style.paddingBottom = room ? `${room}px` : "";
+		el.setCssProps({ "--apollo-room": room ? `${room}px` : "" });
 	}
 }

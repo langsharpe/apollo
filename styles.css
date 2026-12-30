@@ -11,6 +11,8 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--size-4-2);
+	/* Room for the message you just sent to sit at the top (RND-11). */
+	padding-bottom: var(--apollo-room, 0);
 }
 
 /* Blocks are spaced like paragraphs in a note, so thinking and tool rows sit apart from the messages around them. */
@@ -30,6 +32,41 @@
 /* The placeholder sits in the middle; otherwise the status row follows the last message. */
 .apollo-transcript:has(> .apollo-empty) {
 	flex-grow: 1;
+}
+
+/*
+ * Text that people or Claude write takes its direction from its own first
+ * letters, so Arabic or Hebrew reads right in a left-to-right interface and
+ * the other way round. Rendered Markdown gets this from Obsidian.
+ */
+.apollo-user-bubble,
+.apollo-thinking-body,
+.apollo-activity-count,
+.apollo-working-warning,
+.apollo-working-elapsed,
+.apollo-working-agent-meta,
+.apollo-card-title,
+.apollo-card-desc,
+.apollo-card-reason,
+.apollo-card-summary,
+.apollo-card-feedback,
+.apollo-question-tab,
+.apollo-question-text,
+.apollo-question-option > div,
+.apollo-question-other,
+.apollo-input-box textarea,
+.apollo-input-backdrop,
+.apollo-session-title > span:last-child,
+.apollo-diff-line {
+	unicode-bidi: plaintext;
+}
+
+/* Code, commands and paths always run left to right. */
+.apollo-tool-summary,
+.apollo-card-path,
+.apollo-card-code {
+	direction: ltr;
+	text-align: left;
 }
 
 .apollo-empty {
@@ -137,7 +174,7 @@
 	align-items: center;
 	gap: var(--size-4-1);
 	min-width: 0;
-	margin-left: calc(-1 * var(--size-2-2));
+	margin-inline-start: calc(-1 * var(--size-2-2));
 	padding: var(--size-2-1) var(--size-2-2);
 	border-radius: var(--radius-s);
 	cursor: var(--cursor);
@@ -154,8 +191,9 @@
 	--icon-size: var(--icon-xs);
 }
 
+/* Down. Obsidian mirrors icons in a right-to-left interface, so there it turns the other way. */
 .is-open > .apollo-activity-header .apollo-activity-chevron {
-	transform: rotate(90deg);
+	transform: rotate(calc(var(--direction, 1) * 90deg));
 }
 
 .apollo-activity-label {
@@ -176,7 +214,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--size-2-1) var(--size-4-2);
-	padding-left: calc(var(--icon-xs) + var(--size-4-1));
+	padding-inline-start: calc(var(--icon-xs) + var(--size-4-1));
 }
 
 .apollo-activity-files:empty {
@@ -202,9 +240,9 @@
 	display: none;
 	flex-direction: column;
 	gap: var(--size-2-1);
-	margin-left: calc(var(--icon-xs) / 2 - 1px);
-	padding-left: calc(var(--icon-xs) / 2 + var(--size-4-1) - 1px);
-	border-left: 1px solid var(--background-modifier-border);
+	margin-inline-start: calc(var(--icon-xs) / 2 - 1px);
+	padding-inline-start: calc(var(--icon-xs) / 2 + var(--size-4-1) - 1px);
+	border-inline-start: 1px solid var(--background-modifier-border);
 }
 
 .apollo-activity.is-open > .apollo-activity-calls {
@@ -216,9 +254,9 @@
 	display: none;
 	/* Thinking stays small, but gets the same line height as replies. */
 	line-height: var(--line-height-normal);
-	margin-left: calc(var(--icon-xs) / 2 - 1px);
-	padding-left: calc(var(--icon-xs) / 2 + 2 * var(--size-4-1) - 1px);
-	border-left: 1px solid var(--background-modifier-border);
+	margin-inline-start: calc(var(--icon-xs) / 2 - 1px);
+	padding-inline-start: calc(var(--icon-xs) / 2 + 2 * var(--size-4-1) - 1px);
+	border-inline-start: 1px solid var(--background-modifier-border);
 	overflow-wrap: anywhere;
 }
 
@@ -235,9 +273,9 @@
 	display: none;
 	flex-direction: column;
 	gap: var(--size-2-1);
-	margin-left: calc(var(--icon-xs) / 2 - 1px);
-	padding-left: calc(var(--icon-xs) / 2 + 2 * var(--size-4-1) - 1px);
-	border-left: 1px solid var(--background-modifier-border);
+	margin-inline-start: calc(var(--icon-xs) / 2 - 1px);
+	padding-inline-start: calc(var(--icon-xs) / 2 + 2 * var(--size-4-1) - 1px);
+	border-inline-start: 1px solid var(--background-modifier-border);
 }
 
 .apollo-work.is-open > .apollo-work-body {
@@ -257,9 +295,9 @@
 
 .apollo-work:has(> .apollo-work-body > :only-child) > .apollo-work-body {
 	display: flex;
-	margin-left: 0;
-	padding-left: 0;
-	border-left: none;
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+	border-inline-start: none;
 }
 
 /* One row per call: in an expanded activity group, or a skill row. */
@@ -314,7 +352,7 @@
 
 .apollo-tool-output {
 	flex-basis: 100%;
-	padding-left: calc(1em + var(--size-4-2));
+	padding-inline-start: calc(1em + var(--size-4-2));
 	color: var(--text-error);
 }
 
@@ -323,7 +361,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--size-2-1);
-	padding-left: calc(var(--icon-xs) + var(--size-4-1));
+	padding-inline-start: calc(var(--icon-xs) + var(--size-4-1));
 	font-size: var(--font-ui-smaller);
 	color: var(--text-muted);
 }
@@ -413,7 +451,7 @@
 
 .apollo-working-elapsed {
 	flex-shrink: 0;
-	margin-left: auto;
+	margin-inline-start: auto;
 	color: var(--text-faint);
 	font-variant-numeric: tabular-nums;
 }
@@ -433,7 +471,7 @@
 	align-items: center;
 	gap: var(--size-4-2);
 	min-width: 0;
-	padding-left: calc(10px + var(--size-4-2));
+	padding-inline-start: calc(10px + var(--size-4-2));
 }
 
 .apollo-working-agent-icon {
@@ -461,7 +499,7 @@
 
 .apollo-working-agent-meta {
 	flex-shrink: 0;
-	margin-left: auto;
+	margin-inline-start: auto;
 	color: var(--text-faint);
 	font-variant-numeric: tabular-nums;
 }
@@ -535,7 +573,7 @@
 	max-height: 50vh;
 	overflow-y: auto;
 	padding: 0 var(--size-4-2);
-	border-left: 2px solid var(--background-modifier-border);
+	border-inline-start: 2px solid var(--background-modifier-border);
 }
 
 .apollo-card-path {
@@ -604,7 +642,7 @@
 
 .apollo-question-tab.is-answered::before {
 	content: "✓";
-	margin-right: var(--size-2-2);
+	margin-inline-end: var(--size-2-2);
 	color: var(--color-green);
 }
 
@@ -651,7 +689,7 @@
 }
 
 .apollo-question-footer .apollo-card-actions {
-	margin-left: auto;
+	margin-inline-start: auto;
 }
 
 .apollo-question-hint {
@@ -780,8 +818,7 @@
 /* @ picker and slash menu, above the input. */
 .apollo-menu {
 	position: absolute;
-	left: 0;
-	right: 0;
+	inset-inline: 0;
 	bottom: calc(100% + var(--size-4-1));
 	width: auto;
 	max-width: none;
@@ -824,7 +861,7 @@
 .apollo-file-menu .suggestion-icon {
 	display: flex;
 	align-items: center;
-	margin-right: var(--size-4-2);
+	margin-inline-end: var(--size-4-2);
 	color: var(--text-muted);
 }
 
@@ -921,7 +958,7 @@ code.apollo-ref {
 	content: "";
 	position: absolute;
 	top: 2px;
-	right: 2px;
+	inset-inline-end: 2px;
 	width: 7px;
 	height: 7px;
 	border-radius: 50%;
@@ -935,7 +972,7 @@ code.apollo-ref {
 .apollo-buttons {
 	display: flex;
 	gap: var(--size-4-2);
-	margin-left: auto;
+	margin-inline-start: auto;
 }
 
 /* Status dot on the chat's tab icon (TAB-4). Idle chats show none. */
@@ -947,7 +984,7 @@ code.apollo-ref {
 	content: "";
 	position: absolute;
 	top: 0;
-	right: -2px;
+	inset-inline-end: -2px;
 	width: 6px;
 	height: 6px;
 	border-radius: 50%;
@@ -1008,7 +1045,7 @@ code.apollo-ref {
 	gap: var(--size-4-1);
 	margin-bottom: var(--nav-item-margin-bottom);
 	padding: var(--size-4-1) var(--size-4-2);
-	padding-left: calc(var(--size-4-2) + var(--apollo-depth, 0) * var(--size-4-4));
+	padding-inline-start: calc(var(--size-4-2) + var(--apollo-depth, 0) * var(--size-4-4));
 	border-radius: var(--nav-item-radius);
 	color: var(--nav-item-color);
 	font-size: var(--nav-item-size);
@@ -1023,7 +1060,7 @@ code.apollo-ref {
 }
 
 .apollo-session.is-open {
-	border-left: 2px solid var(--interactive-accent);
+	border-inline-start: 2px solid var(--interactive-accent);
 }
 
 .apollo-session-main {

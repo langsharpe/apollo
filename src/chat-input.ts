@@ -499,15 +499,26 @@ export class ChatInput {
 		}
 	}
 
-	/** Matches the backdrop's text box to the textarea's, including room for its scrollbar. */
+	/**
+	 * Matches the backdrop's text box to the textarea's, including room for its
+	 * scrollbar, which is on the left in a right-to-left interface. Set as
+	 * styles rather than in CSS because a theme can give textareas any of these.
+	 */
 	private syncBackdrop(): void {
 		const style = getComputedStyle(this.el);
-		const bd = this.backdropEl.style;
-		for (const prop of ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "paddingTop", "paddingLeft", "paddingBottom", "borderTopWidth", "borderLeftWidth", "borderRightWidth", "borderBottomWidth", "tabSize"] as const) {
-			bd[prop] = style[prop];
+		const copied: Partial<CSSStyleDeclaration> = {};
+		for (const prop of ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "paddingTop", "paddingBottom", "borderTopWidth", "borderLeftWidth", "borderRightWidth", "borderBottomWidth", "tabSize"] as const) {
+			copied[prop] = style[prop];
 		}
-		const scrollbar = this.el.offsetWidth - this.el.clientWidth - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
-		bd.paddingRight = `${parseFloat(style.paddingRight) + Math.max(0, scrollbar)}px`;
+		const borderLeft = parseFloat(style.borderLeftWidth);
+		const scrollbar = Math.max(0, this.el.offsetWidth - this.el.clientWidth - borderLeft - parseFloat(style.borderRightWidth));
+		// clientLeft is the left border plus a scrollbar on that side, rounded.
+		const onLeft = scrollbar > 0 && this.el.clientLeft - borderLeft >= 1;
+		this.backdropEl.setCssStyles({
+			...copied,
+			paddingLeft: `${parseFloat(style.paddingLeft) + (onLeft ? scrollbar : 0)}px`,
+			paddingRight: `${parseFloat(style.paddingRight) + (onLeft ? 0 : scrollbar)}px`,
+		});
 		this.backdropEl.scrollTop = this.el.scrollTop;
 	}
 }
