@@ -39,7 +39,8 @@ export function confirmAction(app: App, title: string, message: string, cta: str
 			.addButton((b) =>
 				b
 					.setButtonText(cta)
-					.setWarning()
+					.setDestructive()
+					.setCta()
 					.onClick(() => {
 						confirmed = true;
 						modal.close();

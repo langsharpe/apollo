@@ -1,4 +1,4 @@
-import { TFile, WorkspaceTabs, resolveSubpath, setIcon, setTooltip, type App, type EventRef, type WorkspaceLeaf } from "obsidian";
+import { TFile, WorkspaceTabs, View, resolveSubpath, setIcon, setTooltip, type App, type EventRef, type WorkspaceLeaf } from "obsidian";
 import { plural } from "./format";
 import { isInSidebar, leafFilePath } from "./workspace";
 import { indexInTabGroup, leafActiveTime, tabHeaderEl } from "./obsidian-internals";
@@ -67,7 +67,7 @@ export class Presenter {
 		const placement = req.placement ?? this.settings().presentPlacement;
 		const { workspace } = this.app;
 		// Creating a leaf makes it active; put focus back afterwards unless asked to move it (OBS-16).
-		const prevLeaf = workspace.activeLeaf;
+		const prevLeaf = this.activeLeaf();
 		const prevEl = activeDocument.activeElement;
 
 		const { leaf, how, existing } = this.chooseLeaf(file, placement);
@@ -116,10 +116,13 @@ export class Presenter {
 		return { leaf, how, existing: false };
 	}
 
+	private activeLeaf(): WorkspaceLeaf | null {
+		return this.app.workspace.getActiveViewOfType(View)?.leaf ?? null;
+	}
+
 	/** Gives focus back to where it was before presenting made a leaf active (OBS-16). */
 	private restoreFocus(prevLeaf: WorkspaceLeaf | null, prevEl: Element | null): void {
-		const { workspace } = this.app;
-		if (prevLeaf && workspace.activeLeaf !== prevLeaf) workspace.setActiveLeaf(prevLeaf, { focus: false });
+		if (prevLeaf && this.activeLeaf() !== prevLeaf) this.app.workspace.setActiveLeaf(prevLeaf, { focus: false });
 		if (prevEl instanceof HTMLElement && prevEl.isConnected && activeDocument.activeElement !== prevEl) prevEl.focus();
 	}
 

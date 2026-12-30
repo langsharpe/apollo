@@ -441,11 +441,14 @@ export class ChatInput {
 		this.replaceRange(start, end, insert);
 	}
 
-	/** Replaces a range through the editing commands, so it can be undone. */
+	/**
+	 * Replaces a range through the editing commands, so it can be undone. `execCommand` is deprecated, but nothing
+	 * replaces it: text set any other way can't be undone with Mod+Z.
+	 */
 	private replaceRange(from: number, to: number, text: string): void {
 		this.el.focus();
 		this.el.setSelectionRange(from, to);
-		if (!document.execCommand("insertText", false, text)) {
+		if (!this.el.doc.execCommand("insertText", false, text)) {
 			this.el.setRangeText(text, from, to, "end");
 			this.el.dispatchEvent(new Event("input"));
 		}

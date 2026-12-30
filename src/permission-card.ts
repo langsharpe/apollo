@@ -32,7 +32,7 @@ const plain = (text: string) => text.replace(ANSI, "");
  */
 export function showPermissionCard(parent: HTMLElement, ctx: CardContext, req: PermissionRequest): Promise<PermissionResult> {
 	const card = parent.createDiv({ cls: "apollo-card" });
-	const { toolName, input, options } = req;
+	const { toolName, options } = req;
 
 	return new Promise<PermissionResult>((resolve) => {
 		let settled = false;
