@@ -108,11 +108,10 @@ export default class ApolloPlugin extends Plugin {
 			name: "New chat in split",
 			callback: () => void this.openChat({}, "split-right"),
 		});
-		// TAB-3a. Mod+Shift+N is core "New note in new pane", so the default is Mod+Alt+N.
+		// TAB-3a. No command sets a default hotkey, as Obsidian's plugin guidelines ask; the README suggests some.
 		this.addCommand({
 			id: "new-chat-in-current-pane",
 			name: "New chat in current pane",
-			hotkeys: [{ modifiers: ["Mod", "Alt"], key: "N" }],
 			callback: () => this.newChatInCurrentPane(),
 		});
 		this.addCommand({
@@ -140,11 +139,10 @@ export default class ApolloPlugin extends Plugin {
 			name: "Open chat list",
 			callback: () => void this.openChatList(),
 		});
-		// CTX-4. Mod+Shift+L is free in a default Obsidian (M0 findings).
+		// CTX-4.
 		this.addCommand({
 			id: "add-current-note",
 			name: "Add current note to chat",
-			hotkeys: [{ modifiers: ["Mod", "Shift"], key: "L" }],
 			checkCallback: (checking) => {
 				const file = this.app.workspace.getActiveFile();
 				if (!file) return false;

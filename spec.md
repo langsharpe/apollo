@@ -57,7 +57,7 @@ Key decisions:
 | TAB-1 | Each chat is an Obsidian leaf hosting a `ChatView`. Multiple chats can be open at once. |
 | TAB-2 | Setting: **Open new chats in** `tab` / `split right` / `split down` / `right sidebar`. Implemented with `workspace.getLeaf('tab')` or `getLeaf('split', direction)`. |
 | TAB-3 | Commands: *New chat*, *New chat in split*, *Close chat*, *Focus next chat*, *Focus previous chat*. All bindable to hotkeys. |
-| TAB-3a | **New chat in current pane** (the most-used action, equivalent of `/new`). Starts a fresh session in the focused chat pane; the previous session stays in the chat list. Ships with a **default hotkey** (`Mod+Alt+N`; `Mod+Shift+N` clashes with core's *New note in new pane*, see `docs/m0-findings.md`) via `addCommand({ hotkeys })`. If focus is in an empty tab, opens the chat in that tab. If focus is in a note, opens a new chat using the *Open new chats in* setting. Empty tabs also get a **New chat** button beside core's *New note* and *Go to file*, showing this hotkey. Also available as `/new` typed in the input. |
+| TAB-3a | **New chat in current pane** (the most-used action, equivalent of `/new`). Starts a fresh session in the focused chat pane; the previous session stays in the chat list. Has no default hotkey, since Obsidian's plugin guidelines ask plugins not to set any; the README suggests `Mod+Alt+N` (`Mod+Shift+N` clashes with core's *New note in new pane*, see `docs/m0-findings.md`). If focus is in an empty tab, opens the chat in that tab. If focus is in a note, opens a new chat using the *Open new chats in* setting. Empty tabs also get a **New chat** button beside core's *New note* and *Go to file*, showing this command's hotkey if you've set one. Also available as `/new` typed in the input. |
 | TAB-4 | Tab title = session title (first prompt summary, or user rename). Show a status dot: idle, running, awaiting permission, error. |
 | TAB-5 | Tab state (session ID, draft text, scroll position) persists through `getState`/`setState`, so Obsidian restores open chats on restart. |
 | TAB-6 | Idle tabs release their Claude Code process after a configurable timeout (default 10 min) and transparently resume on the next message. Note: releasing the process likely clears Claude Code's in-memory record of seen files, so native file-change notes stop for that session until files are read again. CHG-2 covers this once change awareness ships. |
@@ -85,7 +85,7 @@ This replaces copying paths into chat by hand.
 | CTX-1 | **@ picker.** Typing `@` in the input opens a fuzzy picker over vault files *and folders* (built on Obsidian's suggest APIs and `vault.getAllLoadedFiles()`). |
 | CTX-2 | **Drag and drop.** Dragging a file or folder from the file explorer, a tab header, or a search result into the input inserts a reference chip. Multiple items supported. |
 | CTX-3 | **Context menu.** Right-click a file or folder (`file-menu` event) → *Add to chat*. Submenu: *active chat* / *new chat*. Also available on multi-selection (`files-menu`). |
-| CTX-4 | **Active note command.** *Add current note to chat* (suggested hotkey `Cmd+Shift+L`). |
+| CTX-4 | **Active note command.** *Add current note to chat* (no default hotkey; the README suggests `Mod+Shift+L`). |
 | CTX-5 | **Selection command.** *Add selection to chat* inserts `path:L10-L24` plus the selected text as a quoted block. |
 | CTX-6 | **Paste normalisation.** Pasting an absolute path inside the vault converts it to a vault-relative reference chip. Paths outside the vault stay as text, with a warning icon. |
 | CTX-7 | **Open tabs shortcut.** A button lists currently open notes for one-click insertion. |
@@ -262,7 +262,7 @@ The vault currently has little frontmatter, so the emphasis is on tools that let
 | Skills folder / mode | Vault | Empty / Linked |
 | Workflows | Vault | Empty |
 | Default permission mode | Vault | Ask (options: Ask, Accept edits, Plan, Auto) |
-| New chat in current pane hotkey | Device | `Mod+Alt+N` |
+| New chat in current pane hotkey | Device | None (`Mod+Alt+N` suggested) |
 | Idle timeout | Device | 10 min |
 | Max running processes | Device | 4 |
 | Default model | Vault | Opus (options: Opus, Sonnet, Fable, Haiku, labelled with their current versions) |
@@ -350,7 +350,7 @@ function buildOptions(s: Settings, chat: ChatState): Options {
 6. Symlinked `.claude/skills`: does Obsidian Sync or another sync tool in use replace symlinks? If so, Mode B becomes the default.
 7. Horizontal vs vertical naming in `getLeaf('split', ...)`: confirm which direction gives side-by-side panes.
 8. How does the SDK enable Claude Code's auto permission mode? Claudian passes an `enable-auto-mode` extra arg; confirm whether `permissionMode: 'auto'` alone is enough, and whether managed settings in the enterprise config allow it.
-9. Does `Mod+Shift+N` clash with a core Obsidian or commonly used plugin hotkey on this machine? *Resolved in M0: it does, so the default is `Mod+Alt+N`.*
+9. Does `Mod+Shift+N` clash with a core Obsidian or commonly used plugin hotkey on this machine? *Resolved in M0: it does, so the suggested hotkey is `Mod+Alt+N`.*
 10. Fork from an *assistant* message: confirm `resumeSessionAt` accepts assistant message UUIDs as well as user ones, and what happens to tool calls mid-turn.
 11. Change awareness: capture the native file-changed reminder with raw-request logging on the current Claude Code version, to see its exact form, when it fires, and whether it survives resume. Informs CHG-6 wording and how much duplication to expect.
 12. Can SDK hook callbacks (`UserPromptSubmit`, `PostToolUse`) return `additionalContext` from in-process TypeScript, without shell hooks? Confirm the field name and placement in the current SDK.

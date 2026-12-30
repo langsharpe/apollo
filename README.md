@@ -30,7 +30,7 @@ obsidian vault=ApolloTest dev:errors
 
 ### Chats and tabs
 
-Run **Apollo: New chat** (or click the Apollo ribbon icon, or **New chat** in an empty tab) to open a chat. **Open new chats in** (settings) picks a new tab, a split right or down, or the right sidebar. **Icon** (settings) picks Apollo's icon for the ribbon, chat tabs and menus: a chat bot (the default), a speech bubble, a sun, an orbit or sparkles. **Apollo: New chat in current pane** (`Mod+Alt+N`, or `/new` in the input) starts a fresh session in the focused chat, or opens a chat in the focused empty tab. Other commands: *New chat in split*, *Close chat*, *Focus next chat*, *Focus previous chat*, *Open chat list*. Apollo finds `claude` through your login shell; to override, set **Claude CLI path** in settings.
+Run **Apollo: New chat** (or click the Apollo ribbon icon, or **New chat** in an empty tab) to open a chat. **Open new chats in** (settings) picks a new tab, a split right or down, or the right sidebar. **Icon** (settings) picks Apollo's icon for the ribbon, chat tabs and menus: a chat bot (the default), a speech bubble, a sun, an orbit or sparkles. **Apollo: New chat in current pane** (or `/new` in the input) starts a fresh session in the focused chat, or opens a chat in the focused empty tab. Other commands: *New chat in split*, *Close chat*, *Focus next chat*, *Focus previous chat*, *Open chat list*. Apollo sets no hotkeys; add your own under Settings → Hotkeys. `Mod+Alt+N` for *New chat in current pane* and `Mod+Shift+L` for *Add current note to chat* are free in a default Obsidian (`Mod` is Cmd on a Mac, Ctrl elsewhere). Apollo finds `claude` through your login shell; to override, set **Claude CLI path** in settings.
 
 Each chat keeps one Claude Code process running between turns, and stops it after the **Idle timeout** (10 minutes by default). The next message resumes the session. Open chats, their drafts and scroll positions come back when Obsidian restarts. With **Readable line length** (Settings → Editor) on, a chat in a wide pane keeps its transcript and input to your theme's line width, like a note.
 
@@ -64,7 +64,7 @@ A message you send scrolls to the top of the chat, so Claude's reply reads from 
 
 ### Context and references
 
-Type `@` in the input to pick a file or folder, or drag one in from the file explorer, a tab or Finder. You can also right-click it and choose *Add to chat*, run *Add current note to chat* (`Mod+Shift+L`), or select text and run *Add selection to chat*. The toolbar's files button lists open notes. Pasting an absolute path inside the vault turns it into a vault-relative reference. References go in as plain paths, which Claude reads only if it needs to. Paths in Claude's replies and tool calls are clickable. In your sent messages, references, URLs and `[[wikilinks]]` are links too.
+Type `@` in the input to pick a file or folder, or drag one in from the file explorer, a tab or Finder. You can also right-click it and choose *Add to chat*, run *Add current note to chat*, or select text and run *Add selection to chat*. The toolbar's files button lists open notes. Pasting an absolute path inside the vault turns it into a vault-relative reference. References go in as plain paths, which Claude reads only if it needs to. Paths in Claude's replies and tool calls are clickable. In your sent messages, references, URLs and `[[wikilinks]]` are links too.
 
 ### Slash commands
 
