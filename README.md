@@ -2,7 +2,19 @@
 
 Obsidian plugin that runs Claude Code inside the vault. See [spec.md](spec.md).
 
-Desktop only. Requires Obsidian 1.13.1 or later.
+Desktop only. Requires Obsidian 1.13.1 or later, and [Claude Code](https://code.claude.com/docs/en/setup) installed and signed in.
+
+## What to know before you install
+
+**Account and cost.** Apollo is free. It runs the copy of Claude Code already on your computer, so you need your own Claude subscription or API key. Usage counts towards your plan or is billed to you by your provider. You sign in through Claude Code, and Apollo doesn't store your login or API key.
+
+**Network use.** Apollo makes no network connections of its own and collects no data. Claude Code does make its own connections, and it starts when you send your first message in a chat. Some are needed for it to work, such as sending your messages, the notes and files Claude reads, and the results of its tools to the model, or loading the connectors on your Claude account. Others are telemetry. These are controlled by Anthropic and your Claude Code settings, not by Apollo. Anthropic explains [what Claude Code sends and how to turn telemetry off](https://code.claude.com/docs/en/data-usage).
+
+**What Claude can do.** Claude Code can read and edit files and run commands on your computer with your permissions, including outside the vault. Each chat has a permission mode that decides what it asks you about first. New chats start in Ask, which checks with you before editing files or running most commands. Accept edits and Auto ask less often. Rules in your Claude Code settings also apply.
+
+**Files outside your vault.** Chats are saved by Claude Code in `~/.claude`, not in your vault. Apollo reads that folder to list your chats, skills, commands and plugins, and changes it when you rename, fork or delete a chat. It also runs your login shell to find Claude Code.
+
+**Closed source parts.** Claude Code is closed source and isn't included with Apollo. Apollo does include Anthropic's Agent SDK, which is also closed source. See [Licence](#licence).
 
 ## Build
 
