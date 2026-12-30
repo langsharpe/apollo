@@ -104,3 +104,14 @@ node scripts/probe-m5.mts --turns   # also alwaysLoad vs deferred tools, allowed
 ## Install elsewhere
 
 Copy `manifest.json`, `main.js` and `styles.css` into `<vault>/.obsidian/plugins/apollo/`, then enable **Apollo** under Settings → Community plugins.
+
+## Licence
+
+Apollo's own code is under the [MIT licence](LICENSE).
+
+`main.js` also contains two packages under their own licences, with their notices at the top of the file:
+
+- [`@anthropic-ai/claude-agent-sdk`](https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk) is © Anthropic PBC, all rights reserved. It isn't open source, and Apollo's MIT licence doesn't cover it. Its use is subject to [Anthropic's legal agreements](https://code.claude.com/docs/en/legal-and-compliance).
+- [`zod`](https://github.com/colinhacks/zod) is under the MIT licence.
+
+Apollo is an independent project. It isn't made by, endorsed by or affiliated with Anthropic or Obsidian.

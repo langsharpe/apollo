@@ -62,6 +62,8 @@ The SDK is **bundled** into `main.js`, not external (spec §7 says external; `do
 - The SDK's `events` import goes to `src/shims/events.ts`, because Node's `setMaxListeners` rejects DOM `AbortSignal`s.
 - `node:timers` is imported into the SDK modules, because DOM `setTimeout` has no `.unref()`. Without this, Stop leaves the `claude` process running.
 
+The build also puts the licence notices of Apollo, the SDK and `zod` at the top of `main.js`, since minifying drops them. Bundling another package means adding its notice in `esbuild.config.mjs` and to the README's Licence section.
+
 Aborting can end the SDK stream quietly instead of throwing, so check `signal.aborted` after the loop as well as in `catch`.
 
 ## Conventions

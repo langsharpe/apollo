@@ -53,6 +53,22 @@ const sdkNodeGlobals = {
 	},
 };
 
+// Minifying drops the bundled packages' notices, which their licences ask to
+// keep, so they go at the top of main.js.
+const licence = async (path) => (await readFile(path, "utf8")).trim();
+const notices = `/*!
+Apollo
+${await licence("LICENSE")}
+
+This file also contains the packages below, each under its own licence.
+
+@anthropic-ai/claude-agent-sdk
+${await licence("node_modules/@anthropic-ai/claude-agent-sdk/LICENSE.md")}
+
+zod
+${await licence("node_modules/zod/LICENSE")}
+*/`;
+
 const context = await esbuild.context({
 	entryPoints: ["src/main.ts"],
 	bundle: true,
@@ -67,7 +83,8 @@ const context = await esbuild.context({
 	// The Agent SDK is ESM and calls createRequire(import.meta.url), which is
 	// empty in a CJS bundle. Point it at the bundle itself.
 	banner: {
-		js: `const __importMetaUrl = require("url").pathToFileURL(typeof __filename === "string" ? __filename : require("path").join(process.cwd(), "main.js")).href;`,
+		js: `${notices}
+const __importMetaUrl = require("url").pathToFileURL(typeof __filename === "string" ? __filename : require("path").join(process.cwd(), "main.js")).href;`,
 	},
 	define: { "import.meta.url": "__importMetaUrl" },
 	format: "cjs",
