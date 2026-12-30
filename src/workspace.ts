@@ -1,4 +1,4 @@
-import { TFile, type App, type WorkspaceLeaf } from "obsidian";
+import { TFile, type App, type Component, type WorkspaceLeaf } from "obsidian";
 
 /** The path of the file a leaf shows: from its view, or for a deferred tab from its saved state. */
 export function leafFilePath(leaf: WorkspaceLeaf): string | undefined {
@@ -24,4 +24,21 @@ export function openFiles(app: App): TFile[] {
 export function isInSidebar(app: App, leaf: WorkspaceLeaf): boolean {
 	const root = leaf.getRoot();
 	return root === app.workspace.leftSplit || root === app.workspace.rightSplit;
+}
+
+/**
+ * Runs `callback` when the window showing `el` gets focus. A view opens in the main window even when it's bound for a
+ * pop-out, and can be moved between windows later, so the listener moves with it.
+ */
+export function onWindowFocus(component: Component, el: HTMLElement, callback: () => void): void {
+	let win = el.win;
+	win.addEventListener("focus", callback);
+	component.register(
+		el.onWindowMigrated((next) => {
+			win.removeEventListener("focus", callback);
+			win = next;
+			win.addEventListener("focus", callback);
+		}),
+	);
+	component.register(() => win.removeEventListener("focus", callback));
 }

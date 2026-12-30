@@ -16,6 +16,7 @@ import { parseApolloCommand } from "./apollo-commands";
 import { newChatConfig, type ChatConfig, effortOptions, nullIfDefault, parseEffortArg, parseModeArg, PERMISSION_MODES, resolvedModelName } from "./chat-options";
 import { Transcript } from "./transcript";
 import { TranscriptScroller } from "./transcript-scroll";
+import { onWindowFocus } from "./workspace";
 
 export const CHAT_VIEW_TYPE = "apollo-chat";
 
@@ -174,7 +175,7 @@ export class ChatView extends ItemView {
 		this.registerEvent(this.plugin.store.onChanged(() => void this.refreshTitle()));
 		// Looking at the chat clears its "finished while you were away" dot.
 		this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.markSeen()));
-		this.registerDomEvent(this.containerEl.win, "focus", () => this.markSeen());
+		onWindowFocus(this, this.containerEl, () => this.markSeen());
 
 		this.reset(null);
 		const { claudePath } = await resolveShellEnv();
@@ -806,7 +807,7 @@ export class ChatView extends ItemView {
 		el.addEventListener("blur", finish, { once: true });
 		el.contentEditable = "plaintext-only";
 		el.focus();
-		window.getSelection()?.selectAllChildren(el);
+		el.win.getSelection()?.selectAllChildren(el);
 	}
 
 	private updateInfo(): void {

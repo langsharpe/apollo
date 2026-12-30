@@ -237,7 +237,7 @@ export function linkifyPaths(root: HTMLElement, app: App, vaultPath: string): vo
 		code.dataset.path = ref.path;
 		if (ref.line) code.dataset.line = String(ref.line);
 	}
-	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+	const walker = root.doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
 		acceptNode: (node) => (node.parentElement?.closest("a, code, pre, .apollo-ref") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
 	});
 	const nodes: Text[] = [];
@@ -247,7 +247,7 @@ export function linkifyPaths(root: HTMLElement, app: App, vaultPath: string): vo
 		if (!/[/.]/.test(text)) continue;
 		const refs = findReferences(text, app, vaultPath);
 		if (!refs.length) continue;
-		const frag = document.createDocumentFragment();
+		const frag = createFragment();
 		let last = 0;
 		for (const ref of refs) {
 			if (ref.from > last) frag.appendText(text.slice(last, ref.from));

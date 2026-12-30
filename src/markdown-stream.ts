@@ -22,7 +22,7 @@ export class MarkdownStream {
 	/** Where the text not yet rendered for good starts. */
 	private stable = 0;
 	/** Rendered blocks sit directly in the element, as they do once finished, so the theme's spacing applies; the unfinished tail is everything after this marker. */
-	private tailMarker = document.createComment("");
+	private readonly tailMarker: Comment;
 	private tailComponent: Component | null = null;
 	/** Owns everything rendered while streaming, so it can all be unloaded once the final render replaces it. */
 	private streaming = new Component();
@@ -38,6 +38,7 @@ export class MarkdownStream {
 		private readonly parent: Component,
 	) {
 		parent.addChild(this.streaming);
+		this.tailMarker = el.doc.createComment("");
 		el.append(this.tailMarker);
 	}
 
@@ -80,7 +81,7 @@ export class MarkdownStream {
 		const { end, fence } = scan(this.text, this.stable);
 		if (end > this.stable) {
 			// Holds the block's place until it has rendered.
-			const slot = document.createComment("");
+			const slot = this.el.doc.createComment("");
 			this.tailMarker.before(slot);
 			const out = createDiv();
 			void this.render(this.text.slice(this.stable, end), out, this.streaming).then(() => slot.replaceWith(...Array.from(out.childNodes)));

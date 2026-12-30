@@ -3,6 +3,7 @@ import { ExtraButtonComponent, ItemView, Menu, SearchComponent, debounce, prepar
 import { errorMessage } from "./format";
 import type ApolloPlugin from "./main";
 import { sessionTitle } from "./sessions";
+import { onWindowFocus } from "./workspace";
 
 export const SESSION_LIST_VIEW_TYPE = "apollo-sessions";
 
@@ -57,7 +58,7 @@ export class SessionListView extends ItemView {
 		// Chats opening and closing change the "open" markers only.
 		this.registerEvent(this.app.workspace.on("layout-change", () => this.render()));
 		// Sessions started in the terminal show up when you come back to Obsidian.
-		this.registerDomEvent(window, "focus", () => this.requestRefresh());
+		onWindowFocus(this, this.containerEl, () => this.requestRefresh());
 		await this.refresh();
 	}
 

@@ -212,7 +212,7 @@ export class Transcript {
 	/** The message a turn's work follows: the last of the messages sent together. Queued messages haven't been sent yet. */
 	private turnHead(el: HTMLElement): HTMLElement {
 		let next = el.nextElementSibling;
-		while (next instanceof HTMLElement && next.matches(SENT_MESSAGE)) {
+		while (next?.instanceOf(HTMLElement) && next.matches(SENT_MESSAGE)) {
 			el = next;
 			next = el.nextElementSibling;
 		}
@@ -222,7 +222,7 @@ export class Transcript {
 	/** The sections and skill rows of the turn after `head`, up to the next message you sent. */
 	private turnElements(head: HTMLElement): HTMLElement[] {
 		const els: HTMLElement[] = [];
-		for (let el = head.nextElementSibling; el instanceof HTMLElement && !el.matches(SENT_MESSAGE); el = el.nextElementSibling) {
+		for (let el = head.nextElementSibling; el?.instanceOf(HTMLElement) && !el.matches(SENT_MESSAGE); el = el.nextElementSibling) {
 			if (el.matches(".apollo-work, .apollo-skill")) els.push(el);
 		}
 		return els;
@@ -232,7 +232,7 @@ export class Transcript {
 	private followTurnWork(el: HTMLElement): boolean {
 		let prev = el.previousElementSibling;
 		while (prev && !prev.matches(SENT_MESSAGE)) prev = prev.previousElementSibling;
-		const show = prev instanceof HTMLElement ? this.turnWork.get(prev) : undefined;
+		const show = prev?.instanceOf(HTMLElement) ? this.turnWork.get(prev) : undefined;
 		if (show === undefined) return false;
 		this.applyTurnWork(el, show);
 		return true;
