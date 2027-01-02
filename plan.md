@@ -330,7 +330,7 @@ Each bullet in the official checklist, as one item. Items that duplicate pages a
 **Compatibility**
 - [x] No default hotkeys. *Fixed (C2). Two defaults did ship. ESLint's `obsidianmd/commands/no-default-hotkeys` flags both (G6).*
 - [x] Core styling isn't overridden. Every selector in `styles.css` is scoped to an Apollo class. *Verified (C4): every selector contains an `apollo-` class.*
-- [ ] No deprecated API use. Run `tsc` and review strikethrough or `@deprecated` hits, and check against the current `obsidian` package version. *Open. `tsc` shows no strikethrough errors, but the ESLint plugin's `no-deprecated` rule (G6) flags four uses: `workspace.activeLeaf` x2 (`presenter.ts:70`, `122`), `ButtonComponent.setWarning` (`modals.ts:42`, use `setDestructive()`), and `document.execCommand` (`chat-input.ts:448`). The installed typings are `obsidian` 1.13.1.* **Fixed except `execCommand`,** *which stays on purpose: it's the only way to insert text into the chat input that Mod+Z can undo (`setRangeText` can't be undone, checked in Obsidian). Obsidian's rules don't allow disabling `no-deprecated`, so its warning stays and may need explaining in review.* *`obsidian` is now pinned to 1.13.1. Typings from 1.16.0 also mark `instanceOf` as deprecated (4 uses), but 1.13.1 needs it for pop-outs, so a scan with newer typings may warn about it.*
+- [ ] No deprecated API use. Run `tsc` and review strikethrough or `@deprecated` hits, and check against the current `obsidian` package version. *Open. `tsc` shows no strikethrough errors, but the ESLint plugin's `no-deprecated` rule (G6) flags four uses: `workspace.activeLeaf` x2 (`presenter.ts:70`, `122`), `ButtonComponent.setWarning` (`modals.ts:42`, use `setDestructive()`), and `document.execCommand` (`chat-input.ts:448`). The installed typings are `obsidian` 1.13.1.* **Fixed except `execCommand`,** *which stays on purpose: it's the only way to insert text into the chat input that Mod+Z can undo (`setRangeText` can't be undone, checked in Obsidian). Obsidian's rules don't allow disabling `no-deprecated`, so its warning stays and may need explaining in review.* *`obsidian` is pinned to 1.16.0, which deprecates `instanceOf` because plain `instanceof` now works across windows, so Apollo uses that.*
 - [x] No styles assigned from JavaScript or HTML. *Open: four computed inline styles (C4). ESLint flagged `permission-card.ts:207`.* **Fixed** *(C4).*
 - [x] No hardcoded `.obsidian`. Use `Vault.configDir`. *Verified (E2): only doc comments mention it.*
 
@@ -395,7 +395,7 @@ Written after the audit pass, from the findings recorded above. References in br
 3. ~~Check network traffic during a chat.~~ Done: Apollo and the SDK connect to nothing; `claude` connects to Anthropic and sends telemetry to Datadog (see H). The README needs to say so (item 2). [G1, H]
 4. ~~Decide on the two default hotkeys.~~ Done: removed. [C2, G6]
 5. ~~Replace deprecated API use.~~ Done, except `document.execCommand`, which stays so inserted references can be undone (see H). [C12, G6, H]
-6. ~~Raise `minAppVersion` to 1.13.1.~~ Done. The next release adds the `versions.json` entry. [G2]
+6. ~~Raise `minAppVersion`.~~ Done: 1.16.2, the latest public version on 2 January 2027, with typings from 1.16.0, the newest published. The next release adds the `versions.json` entry. [G2]
 7. ~~`npm update zod`.~~ Done: 4.6.7. The Agent SDK's built-in copy is older and waits on Anthropic (see H). [H]
 
 **Should fix (guidelines and robustness)**
@@ -416,7 +416,7 @@ Written after the audit pass, from the findings recorded above. References in br
 - Dragging a chat into a pop-out by hand, and dropping files from Finder on it there. Moving it by command, focus, scroll following and simulated drops are tested. [B6, C12]
 - ~~RTL with a real interface language, and the chat list and menus in RTL.~~ Done. [C8]
 - ~~A workflow hotkey surviving a rename.~~ It does. [C2]
-- `minAppVersion` behaviour on 1.13.0. [G2]
+- Apollo on 1.16.2, now the minimum, and that an older Obsidian refuses it. [G2]
 
 **Owner decisions (not code)**
 - Funding links; `authorUrl`; whether `apollo` is the final id; Free vs optional payment; keeping the source public; BRAT beta channel; publishing under an organisation; Obsidian account and notifications; running the preview scan and requesting review. [F4, G2, G4, G5, G6, G7]

@@ -17,4 +17,11 @@ export default defineConfig([
 			},
 		},
 	},
+	{
+		rules: {
+			// Out of date: Obsidian 1.16, the oldest Apollo supports, deprecates instanceOf() because plain
+			// instanceof works across windows. Remove this once the plugin knows that.
+			"obsidianmd/prefer-instanceof": "off",
+		},
+	},
 ]);

@@ -17,7 +17,12 @@ test("the version is the same everywhere", () => {
 });
 
 test("Obsidian's typings match the oldest version Apollo supports", () => {
-	assert.equal(json("package.json").devDependencies.obsidian, json("manifest.json").minAppVersion);
+	// Not every Obsidian release has typings, so they can be older than the minimum, but never newer.
+	const parts = (version: string) => version.split(".").map(Number);
+	const typings = parts(json("package.json").devDependencies.obsidian), minimum = parts(json("manifest.json").minAppVersion);
+	assert.ok([...typings, ...minimum].every(Number.isInteger), "both are exact versions");
+	assert.deepEqual(typings.slice(0, 2), minimum.slice(0, 2));
+	assert.ok(typings[2] <= minimum[2]);
 });
 
 test("styles mirror in a right-to-left interface", () => {

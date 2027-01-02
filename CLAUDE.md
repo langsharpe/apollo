@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Apollo is a desktop-only Obsidian plugin (Obsidian 1.13.1+) that runs Claude Code inside a vault through `@anthropic-ai/claude-agent-sdk`. `spec.md` is the source of truth for requirements; the IDs in code comments (`TAB-6`, `HIST-3a`, `SLS-5`, `OBS-13`, `RND-8`, …) refer to its tables. `docs/m*-findings.md` and `docs/progress.md` record verified SDK and Claude Code behaviour per milestone. Check them before assuming how the SDK behaves.
+Apollo is a desktop-only Obsidian plugin (Obsidian 1.16.2+) that runs Claude Code inside a vault through `@anthropic-ai/claude-agent-sdk`. `spec.md` is the source of truth for requirements; the IDs in code comments (`TAB-6`, `HIST-3a`, `SLS-5`, `OBS-13`, `RND-8`, …) refer to its tables. `docs/m*-findings.md` and `docs/progress.md` record verified SDK and Claude Code behaviour per milestone. Check them before assuming how the SDK behaves.
 
 ## Commands
 
@@ -21,7 +21,7 @@ npm test        # unit tests, without Obsidian; build first, since one loads mai
 
 Unit tests are in `tests/` and use Node's test runner. They cover logic with no DOM: parsing, diffs, saved data, the command catalogue, SDK options. `scripts/test.mjs` bundles them with `tests/obsidian-stub.ts` in place of `obsidian`, so importing something new from `obsidian` in a tested file may need adding there. Add tests when changing that kind of logic; check anything that draws in the real app instead. `docs/release-checks.md` has the checks in the real app to run before a release; update it when a change adds something they should cover.
 
-Two TypeScripts are installed, because typescript-eslint can't run on TypeScript 7: `@typescript/native` is TypeScript 7 and provides `tsc`, and `typescript` is TypeScript 6, used only by the linter. `obsidian` is pinned to `minAppVersion`, so newer APIs don't type-check; raise the two together. ESLint stays on 9 until the plugins that `eslint-plugin-obsidianmd` depends on accept 10.
+Two TypeScripts are installed, because typescript-eslint can't run on TypeScript 7: `@typescript/native` is TypeScript 7 and provides `tsc`, and `typescript` is TypeScript 6, used only by the linter. `obsidian` is pinned to the newest typings that aren't newer than `minAppVersion` (not every Obsidian release has typings), so newer APIs don't type-check; raise the two together. ESLint stays on 9 until the plugins that `eslint-plugin-obsidianmd` depends on accept 10.
 
 Every build copies `manifest.json`, `main.js` and `styles.css` into `~/Code/ApolloTest/.obsidian/plugins/apollo/` (override with `APOLLO_VAULT=/path/to/vault`) and writes a `.hotreload` marker, so the Hot Reload plugin reloads Apollo about a second later. To verify in the real app, use the Obsidian CLI:
 

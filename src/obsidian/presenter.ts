@@ -156,7 +156,7 @@ export class Presenter {
 	/** Gives focus back to where it was before presenting made a leaf active (OBS-16). */
 	private restoreFocus(prevLeaf: WorkspaceLeaf | null, prevEl: Element | null): void {
 		if (prevLeaf && this.activeLeaf() !== prevLeaf) this.app.workspace.setActiveLeaf(prevLeaf, { focus: false });
-		if (prevEl?.instanceOf(HTMLElement) && prevEl.isConnected && prevEl.ownerDocument.activeElement !== prevEl) prevEl.focus();
+		if (prevEl instanceof HTMLElement && prevEl.isConnected && prevEl.ownerDocument.activeElement !== prevEl) prevEl.focus();
 	}
 
 	/**
