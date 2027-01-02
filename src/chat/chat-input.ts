@@ -6,7 +6,7 @@ import { InputMenu, type ChooseHow, type MenuRow } from "./input-menu";
 import type ApolloPlugin from "../main";
 import { draggedItem } from "../obsidian/obsidian-internals";
 import { openFiles } from "../obsidian/workspace";
-import { findReferences, formatReference, isAbsolutePath, vaultRelative } from "../obsidian/references";
+import { findReferences, formatReference, isAbsolutePath, quotePath, vaultRelative } from "../obsidian/references";
 
 export interface ChatInputHandlers {
 	submit(): void;
@@ -352,7 +352,7 @@ export class ChatInput {
 			const file = this.vaultFileAt(p);
 			if (file) return formatReference(file);
 			this.outside.add(p);
-			return p;
+			return quotePath(p);
 		});
 		this.insertAtCaret(parts.join(" "), true);
 	}

@@ -373,7 +373,7 @@ In an Ask chat, ask for each of these, one at a time:
 A script can't do these. Ask the user to do them, or report them as not checked:
 
 - [ ] Drag a chat's tab out of the window by hand. It keeps its transcript and draft.
-- [ ] Drop a file from Finder on a chat in a pop-out.
+- [ ] Drop a file from Finder on a chat in a pop-out. Its path is added, in quotes if it has spaces, with the warning that it's outside the vault.
 
 ## 10. Right-to-left interface
 
