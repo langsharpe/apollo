@@ -1,3 +1,4 @@
+import { posix } from "node:path";
 import { Keymap, TFile, TFolder, normalizePath, setIcon, type App, type PaneType, type TAbstractFile, type WorkspaceLeaf } from "obsidian";
 import { internalPlugin } from "./obsidian-internals";
 
@@ -47,6 +48,8 @@ export function vaultRelative(path: string, vaultPath: string): string | null {
 			return null;
 		}
 	}
+	// "/vault/../x" is outside, however it starts.
+	abs = posix.normalize(abs);
 	const root = vaultPath.replace(/\/+$/, "");
 	if (abs === root) return "";
 	return abs.startsWith(`${root}/`) ? abs.slice(root.length + 1).replace(/\/+$/, "") : null;
@@ -209,7 +212,7 @@ const LINK = /\[\[([^\]|\n]+)(?:\|[^\]\n]*)?\]\]|\b(?:https?:\/\/|mailto:|obsidi
  * URLs and `[[wikilinks]]` in a sent message (CTX-11). A URL loses trailing
  * punctuation and an unmatched `)`, so "(see https://x.com)." links just the URL.
  */
-function findLinks(text: string): { from: number; to: number; url?: string; wikilink?: string }[] {
+export function findLinks(text: string): { from: number; to: number; url?: string; wikilink?: string }[] {
 	const links = [];
 	for (const m of text.matchAll(LINK)) {
 		if (m[1] !== undefined) {

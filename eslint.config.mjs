@@ -7,7 +7,7 @@ import obsidianmd from "eslint-plugin-obsidianmd";
 // `@typescript/native`, which provides the `tsc` that the build uses.
 export default defineConfig([
 	// Build output, and Node scripts that aren't part of the plugin.
-	globalIgnores(["node_modules", "main.js", "esbuild.config.mjs", "eslint.config.mjs", "scripts"]),
+	globalIgnores(["node_modules", "main.js", "esbuild.config.mjs", "eslint.config.mjs", "scripts", "tests"]),
 	...obsidianmd.configs.recommended,
 	{
 		languageOptions: {

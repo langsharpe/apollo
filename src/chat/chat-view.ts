@@ -43,7 +43,7 @@ export interface ChatViewState extends Omit<ChatConfig, "permissionMode"> {
  * permission mode or effort level Apollo no longer offers, and the chat keeps
  * its default for it.
  */
-function loadChatState(saved: unknown): Partial<ChatViewState> {
+export function loadChatState(saved: unknown): Partial<ChatViewState> {
 	if (!isRecord(saved)) return {};
 	const state: Partial<ChatViewState> = {};
 	const { sessionId, title, draft, scroll, model, outputStyle, showWork } = saved;

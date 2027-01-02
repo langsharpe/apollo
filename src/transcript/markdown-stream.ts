@@ -122,7 +122,7 @@ export class MarkdownStream {
  * line indented after a blank line may still belong to a list item, so it isn't a boundary. `fence` is where a code
  * fence or math block that hasn't closed yet starts, or null.
  */
-function scan(text: string, from: number): { end: number; fence: number | null } {
+export function scan(text: string, from: number): { end: number; fence: number | null } {
 	let end = from;
 	let fence: { marker: string; start: number } | null = null;
 	for (let pos = from; pos < text.length; ) {
