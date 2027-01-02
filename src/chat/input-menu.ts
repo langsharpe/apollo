@@ -62,7 +62,8 @@ export class InputMenu<T> {
 			return;
 		}
 		this.renderMore();
-		this.footerEl.setText(footer ?? "");
+		this.footerEl.empty();
+		if (footer) this.footerEl.createSpan({ text: footer });
 		this.footerEl.toggle(!!footer);
 		this.el.show();
 		// The first row is at the top already. Scrolling it into view would force a layout now rather than at paint.

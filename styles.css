@@ -57,6 +57,10 @@
 .apollo-input-box textarea,
 .apollo-input-backdrop,
 .apollo-session-title > span:last-child,
+.apollo-empty,
+.apollo-menu .suggestion-note,
+.apollo-menu-footer > span,
+.apollo-sessions-empty,
 .apollo-diff-line {
 	unicode-bidi: plaintext;
 }
@@ -827,6 +831,23 @@
 	overflow-y: auto;
 }
 
+/* Each line is only as wide as its text, so a command and its description line up at the same edge whichever way they read. */
+.apollo-menu .suggestion-content {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+}
+
+.apollo-menu .suggestion-content > * {
+	max-width: 100%;
+}
+
+.apollo-menu .suggestion-aux {
+	flex-shrink: 0;
+	margin-inline-start: var(--size-4-2);
+}
+
 .apollo-menu .suggestion-item.is-dimmed {
 	opacity: 0.55;
 }
@@ -849,13 +870,19 @@
 }
 
 .apollo-menu-footer {
+	/* Covers the list's own padding, or the rows scrolling past show below it. */
 	position: sticky;
-	bottom: 0;
+	bottom: calc(-1 * var(--size-2-3));
+	margin-bottom: calc(-1 * var(--size-2-3));
 	padding: var(--size-4-1) var(--size-4-3);
 	border-top: 1px solid var(--background-modifier-border);
 	background: var(--background-primary);
 	color: var(--text-faint);
 	font-size: var(--font-ui-smaller);
+}
+
+.apollo-menu-footer > span {
+	display: inline-block;
 }
 
 .apollo-file-menu .suggestion-icon {
