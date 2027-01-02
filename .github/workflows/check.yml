@@ -1,23 +1,22 @@
-# Lints, builds and tests every push to any branch, and pull requests from forks.
+# Lints, builds and tests every push to any branch of this repo. Pull requests
+# from forks don't run it, and neither do forks themselves.
 name: Check
 
 on:
   push:
     branches: ["**"]
-  pull_request:
 
 permissions:
   contents: read
 
 # A newer push to the same branch replaces a run that hasn't finished.
 concurrency:
-  group: check-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  group: check-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   check:
-    # A pull request from this repo's own branch was already checked by its push.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    if: github.repository_owner == 'langsharpe'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

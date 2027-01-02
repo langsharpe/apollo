@@ -14,6 +14,8 @@ permissions:
 
 jobs:
   release:
+    # Not in forks.
+    if: github.repository_owner == 'langsharpe'
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.ref_name }}
