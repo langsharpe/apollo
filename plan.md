@@ -416,7 +416,7 @@ Written after the audit pass, from the findings recorded above. References in br
 - Dragging a chat into a pop-out by hand, and dropping files from Finder on it there. Moving it by command, focus, scroll following and simulated drops are tested. [B6, C12]
 - ~~RTL with a real interface language, and the chat list and menus in RTL.~~ Done. [C8]
 - ~~A workflow hotkey surviving a rename.~~ It does. [C2]
-- Apollo on 1.16.2, now the minimum, and that an older Obsidian refuses it. [G2]
+- ~~Apollo on 1.16.2, now the minimum.~~ The scripted release checks pass, except right-to-left, which was only run on 1.15.1. Not tested: that an older Obsidian refuses it. [G2]
 
 **Owner decisions (not code)**
 - Funding links; `authorUrl`; whether `apollo` is the final id; Free vs optional payment; keeping the source public; BRAT beta channel; publishing under an organisation; Obsidian account and notifications; running the preview scan and requesting review. [F4, G2, G4, G5, G6, G7]

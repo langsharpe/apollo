@@ -36,6 +36,8 @@ The focus checks need Obsidian in front and nobody clicking elsewhere, so tell t
 
 ## 1. Build and unit tests
 
+Before Apollo 1.0, `minAppVersion` should be the latest public Obsidian version (`latestVersion` in [desktop-releases.json](https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master/desktop-releases.json), not the one under `beta`). If it isn't, tell the user. `obsidian version` shows the version you're testing on, which should be the same.
+
 ```sh
 git status --short          # expect nothing, so you test what will be released
 npm ci
