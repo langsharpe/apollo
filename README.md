@@ -29,11 +29,14 @@ npm install
 npm run build   # type-check, produce main.js, install into the dev vault
 npm run dev     # rebuild and reinstall on change (no type-check)
 npm run lint    # check src/ against Obsidian's plugin rules
+npm test        # unit tests, without Obsidian (build first)
 ```
 
 ## Development
 
 Every build installs `manifest.json`, `main.js` and `styles.css` into the dev vault at `~/Code/ApolloTest/.obsidian/plugins/apollo/` (override with `APOLLO_VAULT=/path/to/vault`). If the vault doesn't exist, that step is skipped. In a new vault, enable **Apollo** once under Settings → Community plugins.
+
+GitHub runs lint, the build and the tests on every push.
 
 The build also writes a `.hotreload` marker, so with the [Hot Reload](https://github.com/pjeby/hot-reload) plugin enabled in the dev vault, Obsidian reloads Apollo about a second after each build.
 

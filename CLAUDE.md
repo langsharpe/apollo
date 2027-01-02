@@ -14,9 +14,12 @@ npm run build   # tsc --noEmit, then a minified main.js, installed into the dev 
 npm run dev     # esbuild watch with inline sourcemaps, no type-check
 npx tsc --noEmit   # type-check only
 npm run lint    # ESLint with Obsidian's plugin rules (what the community directory review runs)
+npm test        # unit tests, without Obsidian; build first, since one loads main.js
 ```
 
-There are no unit tests. `npm run build` (the type-check) and `npm run lint` are the checks to run. Lint has no errors; its remaining warnings are open items in `plan.md` (section J), so don't add new ones.
+`npm run build` (the type-check), `npm run lint` and `npm test` are the checks to run. `.github/workflows/check.yml` runs all three on every push. Lint has no errors; its remaining warnings are open items in `plan.md` (section J), so don't add new ones.
+
+Unit tests are in `tests/` and use Node's test runner. They cover logic with no DOM: parsing, diffs, saved data, the command catalogue, SDK options. `scripts/test.mjs` bundles them with `tests/obsidian-stub.ts` in place of `obsidian`, so importing something new from `obsidian` in a tested file may need adding there. Add tests when changing that kind of logic; check anything that draws in the real app instead.
 
 Two TypeScripts are installed, because typescript-eslint can't run on TypeScript 7: `@typescript/native` is TypeScript 7 and provides `tsc`, and `typescript` is TypeScript 6, used only by the linter. `obsidian` is pinned to `minAppVersion`, so newer APIs don't type-check; raise the two together. ESLint stays on 9 until the plugins that `eslint-plugin-obsidianmd` depends on accept 10.
 
