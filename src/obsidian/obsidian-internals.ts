@@ -1,4 +1,4 @@
-import type { App, EventRef, Menu, TAbstractFile, View, WorkspaceLeaf } from "obsidian";
+import type { App, EventRef, Menu, TAbstractFile, View, WorkspaceContainer, WorkspaceLeaf } from "obsidian";
 
 /**
  * Every Obsidian API that isn't public, in one place, so an Obsidian update
@@ -13,6 +13,11 @@ interface LeafInternals {
 	updateHeader?(): void;
 	/** When the leaf was last active, in ms. */
 	activeTime?: number;
+}
+
+interface ContainerInternals {
+	/** Focuses the container's window, unless it already has focus. */
+	focus?(): void;
 }
 
 interface ViewInternals {
@@ -75,6 +80,14 @@ export function refreshTabHeader(leaf: WorkspaceLeaf): void {
 /** When the leaf was last active, in ms, or 0. */
 export function leafActiveTime(leaf: WorkspaceLeaf): number {
 	return asLeaf(leaf).activeTime ?? 0;
+}
+
+/**
+ * Brings the container's window to the front with keyboard focus. The DOM's
+ * own `window.focus()` does nothing between Obsidian's windows.
+ */
+export function focusWindow(container: WorkspaceContainer): void {
+	(container as WorkspaceContainer & ContainerInternals).focus?.();
 }
 
 /** The view header's title element, which the chat makes editable. */

@@ -1,11 +1,14 @@
-import { TFile, WorkspaceTabs, View, resolveSubpath, setIcon, setTooltip, type App, type EventRef, type WorkspaceLeaf } from "obsidian";
+import { TFile, WorkspaceTabs, View, resolveSubpath, setIcon, setTooltip, type App, type EventRef, type WorkspaceContainer, type WorkspaceLeaf } from "obsidian";
 import { plural } from "../ui/format";
 import { isInSidebar, leafFilePath } from "./workspace";
-import { indexInTabGroup, leafActiveTime, tabHeaderEl } from "./obsidian-internals";
+import { focusWindow, indexInTabGroup, leafActiveTime, tabHeaderEl } from "./obsidian-internals";
 import type { ApolloSettings, PresentPlacement } from "../settings/settings";
 
 /** Notes Claude can open in one turn (OBS-18). */
 const MAX_PRESENTS_PER_TURN = 3;
+
+/** How long to wait for another window to take focus after revealing a note in it. */
+const WINDOW_FOCUS_WAIT_MS = 500;
 
 export interface PresentRequest {
 	heading?: string;
@@ -69,6 +72,9 @@ export class Presenter {
 		// Creating a leaf makes it active; put focus back afterwards unless asked to move it (OBS-16).
 		const prevLeaf = this.activeLeaf();
 		const prevEl = activeDocument.activeElement;
+		// The window to go back to. None if the user is in another app, so Obsidian never comes to the front.
+		const prevWin = prevLeaf?.getContainer();
+		const inWindow = prevWin?.doc.hasFocus() ?? false;
 
 		const { leaf, how, existing } = this.chooseLeaf(file, placement);
 		if (existing) {
@@ -79,7 +85,10 @@ export class Presenter {
 		}
 		await workspace.revealLeaf(leaf);
 		if (focus) workspace.setActiveLeaf(leaf, { focus: true });
-		else this.restoreFocus(prevLeaf, prevEl);
+		else {
+			if (prevWin && inWindow) await this.returnToWindow(prevWin, leaf.getContainer());
+			this.restoreFocus(prevLeaf, prevEl);
+		}
 		const where = line === undefined ? "" : req.heading && !missing ? ` at ${req.heading}` : ` at line ${line + 1}`;
 		const note = missing ? ` No heading or block "${req.heading}" was found, so it opened at the top.` : "";
 		return `${how}: ${file.path}${where}.${note}`;
@@ -120,10 +129,34 @@ export class Presenter {
 		return this.app.workspace.getActiveViewOfType(View)?.leaf ?? null;
 	}
 
+	/**
+	 * Goes back to the window the user was in, after revealing a note in
+	 * another one focused that (OBS-16). The focus arrives a little later, and
+	 * until it does the user's window still counts as focused and can't be
+	 * focused again, so this waits for it. If it never arrives, the user's
+	 * window kept the focus or they went to another app: leave that alone.
+	 */
+	private async returnToWindow(prevWin: WorkspaceContainer, noteWin: WorkspaceContainer): Promise<void> {
+		if (noteWin === prevWin) return;
+		const { win, doc } = noteWin;
+		if (!doc.hasFocus()) {
+			await new Promise<void>((resolve) => {
+				const done = () => {
+					window.clearTimeout(timer);
+					win.removeEventListener("focus", done);
+					resolve();
+				};
+				const timer = window.setTimeout(done, WINDOW_FOCUS_WAIT_MS);
+				win.addEventListener("focus", done);
+			});
+		}
+		if (doc.hasFocus()) focusWindow(prevWin);
+	}
+
 	/** Gives focus back to where it was before presenting made a leaf active (OBS-16). */
 	private restoreFocus(prevLeaf: WorkspaceLeaf | null, prevEl: Element | null): void {
 		if (prevLeaf && this.activeLeaf() !== prevLeaf) this.app.workspace.setActiveLeaf(prevLeaf, { focus: false });
-		if (prevEl?.instanceOf(HTMLElement) && prevEl.isConnected && activeDocument.activeElement !== prevEl) prevEl.focus();
+		if (prevEl?.instanceOf(HTMLElement) && prevEl.isConnected && prevEl.ownerDocument.activeElement !== prevEl) prevEl.focus();
 	}
 
 	/**
