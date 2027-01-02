@@ -57,7 +57,7 @@ Each chat keeps one Claude Code process running between turns, and stops it afte
 
 ### Model, effort and mode
 
-Pick the model (Opus, Sonnet, Fable, Haiku, each shown with its current version, e.g. Opus 5.5), the effort (Default, Low, Medium, High, Extra high, Max, as the model supports; hidden for Haiku) and the permission mode (Ask, Accept edits, Plan, Auto) in the chat toolbar; the defaults for new chats are settings, with Opus as the default model and each model's own effort as the default effort. `/model` still offers pinned and older versions, and `/effort` sets the effort from the input. **Output style** (settings) picks an output style for new chats, built-in or your own from `.claude/output-styles`. None keeps Claude Code's default prompt, as in the CLI. Each chat keeps the style it started with, and the info icon's tooltip shows it. Custom and appended system prompts aren't offered.
+Pick the model (Opus, Sonnet, Fable, Haiku, each shown with its current version, e.g. Opus 5.5), the effort (Default, Low, Medium, High, Extra high, Max, as the model supports; hidden for models without effort levels, such as Haiku 4.5) and the permission mode (Ask, Accept edits, Plan, Auto) in the chat toolbar; the defaults for new chats are settings, with Opus as the default model and each model's own effort as the default effort. `/model` still offers pinned and older versions, and `/effort` sets the effort from the input. **Output style** (settings) picks an output style for new chats, built-in or your own from `.claude/output-styles`. None keeps Claude Code's default prompt, as in the CLI. Each chat keeps the style it started with, and the info icon's tooltip shows it. Custom and appended system prompts aren't offered.
 
 ### Thinking and tool calls
 
@@ -81,7 +81,7 @@ A message you send scrolls to the top of the chat, so Claude's reply reads from 
 
 ### Chat list and forking
 
-**Claude chats** (the messages ribbon icon, or *Open chat list*) lists every Claude Code session for the vault, including ones started in the terminal. Click to open or resume; right-click to fork, rename, pin or delete. In an open chat, double-click the title above the transcript to rename it. Sessions are Claude Code's own transcripts, so `claude --resume` in the vault sees the same list. Hover one of your messages and click the branch icon below it to fork from there: the fork puts that message back in the input to edit and resend. Every message also has a copy icon, which copies its text as Markdown.
+**Claude chats** (the messages ribbon icon, or *Open chat list*) lists every Claude Code session for the vault, including ones started in the terminal. Click to open or resume; right-click to fork, rename, pin or delete. In an open chat, double-click the title above the transcript to rename it. Sessions are Claude Code's own transcripts, so you can carry on with any of them in a terminal: choose *Copy session ID* and run `claude --resume <id>` in the vault. Claude Code's own `claude --resume` list leaves out chats started in Apollo. Hover one of your messages and click the branch icon below it to fork from there: the fork puts that message back in the input to edit and resend. Every message also has a copy icon, which copies its text as Markdown.
 
 ### Context and references
 

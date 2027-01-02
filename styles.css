@@ -11,6 +11,9 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--size-4-2);
+	/* Room for the message icons' padding (.apollo-msg-actions), or they make it scroll sideways. */
+	margin-inline: calc(-1 * var(--size-2-3));
+	padding-inline: var(--size-2-3);
 	/* Room for the message you just sent to sit at the top (RND-11). */
 	padding-bottom: var(--apollo-room, 0);
 }
@@ -68,7 +71,8 @@
 /* Code, commands and paths always run left to right. */
 .apollo-tool-summary,
 .apollo-card-path,
-.apollo-card-code {
+.apollo-card-code,
+.apollo-chat .markdown-rendered pre {
 	direction: ltr;
 	text-align: left;
 }

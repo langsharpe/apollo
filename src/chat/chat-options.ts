@@ -41,7 +41,7 @@ export const EFFORT_LEVELS = {
 /**
  * The effort levels a model supports, from Claude Code's model list, after
  * "default" for the model's own default. Empty for a model without effort
- * (Haiku). Every level is offered until the list arrives. A current level
+ * (Haiku 4.5). Every level is offered until the list arrives. A current level
  * the model lacks is added rather than misreported; Claude Code runs it at
  * the nearest level the model has.
  */

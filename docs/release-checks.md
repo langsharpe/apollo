@@ -186,7 +186,7 @@ Take a screenshot during another turn and look at it:
 - [ ] The sent message is at the top, with the reply streaming in below it.
 - [ ] The status row says what Claude is doing and for how long, and the tab shows the running dot.
 - [ ] The title changes from "New chat" after the first turn, and the chat appears in the chat list.
-- [ ] `claude --resume`, run in the vault's folder, lists the chat under the same title. Leave without choosing one.
+- [ ] `claude --resume <id>`, run in the vault's folder with the chat's session ID, opens the conversation. Leave without sending anything. (The picker that plain `claude --resume` shows leaves out Apollo's chats.) It needs a real terminal: from a script, use a pty and keep reading it until Claude exits, or it hangs.
 
 ## 4. Approvals, questions and stopping
 
@@ -198,6 +198,8 @@ Take a screenshot during another turn and look at it:
 	const leaf = await __rc.chat(), v = leaf.view, { dir } = __rc;
 	const card = () => [...v.contentEl.querySelectorAll(".apollo-card")].find((c) => __rc.button(c, "Allow once"));
 	const write = async (name, choice) => {
+		const old = __rc.note(name); // From an earlier run.
+		if (old) await app.vault.delete(old);
 		v.run(`Use the Write tool once to create "${dir}/${name}.md" containing the word ok. If it's refused, don't try again. Then say done.`);
 		const shown = await __rc.until(card);
 		await __rc.track(v.sessionId);
@@ -230,17 +232,19 @@ Take a screenshot during another turn and look at it:
 Then by hand:
 
 - [ ] **Questions.** Ask Claude to use AskUserQuestion with two questions. The card shows one at a time with the caret in the answer box, Enter moves on, Enter on the last one submits, and Claude's reply uses both answers.
-- [ ] **Plan mode.** In a Plan chat, ask for a small plan. The plan card renders Markdown, and *Approve and ask before edits* changes the mode dropdown to Ask.
+- [ ] **Plan mode.** In a Plan chat, ask for a small edit (without saying "plan only", or Claude stops after the plan). The plan card renders Markdown, and *Approve and ask before edits* changes the mode dropdown to Ask, and the edit then asks first.
 - [ ] **Queued messages.** Send a message during a turn. It waits, then runs. Stopping the turn instead puts it back in the input.
-- [ ] **Subagents.** Ask for one Explore subagent. It gets its own row with steps and a time, and the chat stays working until it ends.
+- [ ] **Subagents.** Ask for one Explore subagent. It gets its own row with steps and a time, and the chat stays working until it ends. No "Done in 0.0s" follows the last reply.
+- [ ] **Narrow panes.** In a pane about 350 px wide, a chat with replies doesn't scroll sideways.
 - [ ] **No stray processes.** Count with `pgrep -f "claude.*--output-format stream-json" | wc -l` before opening a chat and after closing it. The counts match. Don't kill any: other sessions on this computer look the same.
 
 ## 5. Model, effort and mode
 
 - [ ] Change the model, effort and mode mid-chat from the toolbar. The next turn works, and the info icon's tooltip shows the new model.
 - [ ] In a narrow pane (about 300 px, such as the right sidebar) the toolbar wraps, with Send and Stop in view and no sideways scrolling.
-- [ ] The effort dropdown is hidden for Haiku.
+- [ ] The effort dropdown offers what the model supports, and is hidden after `/model claude-haiku-4-5-20251001`, which has no levels.
 - [ ] `/model`, `/effort high` and `/mode plan` do the same from the input, and the dropdowns follow.
+- [ ] Reopening a chat after switching its model shows only messages you sent, with no "/model" message.
 
 ## 6. Chat list and forks
 
@@ -253,18 +257,19 @@ Forks are new chats: pass each one's ID to `__rc.track(id)` so that cleanup dele
 
 ## 7. Input, references and slash menu
 
-- [ ] `@` opens the file picker, filters as you type, and Enter inserts a path.
+- [ ] `@` opens the file picker, filters as you type (a space ends the search), and Enter inserts a path.
 - [ ] `/` opens the menu at once, grouped, each row with a source badge. Commands from `.claude` and `~/.claude` are listed.
 - [ ] Arrow keys, Tab, Enter and Esc work in both menus, and the caret stays in the input.
 - [ ] Pasting an absolute path to a vault note turns it into a relative one, and Mod+Z undoes it.
 - [ ] *Add current note to chat*, *Add selection to chat* and the open-notes button insert the right text.
-- [ ] A path in Claude's reply opens the note when clicked.
+- [ ] A path in Claude's reply opens the note when clicked. A path with spaces is only a link if it's in quotes.
 
 ## 8. Obsidian tools
 
 In an Ask chat, ask for each of these, one at a time:
 
 - [ ] "What links to Release checks/Two.md?" uses `vault_links`, doesn't ask for approval, and names One.
+- [ ] These depend on Obsidian's "Automatically update internal links" setting, which may be off in this vault. Check the next one with it on, then put it back.
 - [ ] "Use vault_move to rename Release checks/Two.md to Renamed.md" asks first. Afterwards the link in `One.md` points to the new name, and the chat shows a before/after summary. Rename it back the same way.
 - [ ] "Show me Release checks/One.md at the Target heading" opens it beside the chat, scrolled to the heading, with Apollo's icon on its tab and the caret still in the chat's input.
 

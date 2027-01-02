@@ -16,6 +16,13 @@ test("entries Claude Code adds aren't prompts", () => {
 	}
 });
 
+test("switching model or effort isn't a prompt", () => {
+	const saved = (name: string) => `<command-name>/${name}</command-name>\n            <command-message>${name}</command-message>\n            <command-args>sonnet</command-args>`;
+	assert.equal(displayPrompt(saved("model")), "");
+	assert.equal(displayPrompt(saved("effort")), "");
+	assert.equal(displayPrompt(saved("model-notes")), "/model-notes sonnet");
+});
+
 test("message content in each stored shape", () => {
 	assert.equal(userPrompt({ content: "plain" }), "plain");
 	assert.equal(userPrompt({ content: [{ type: "text", text: "a" }, { type: "tool_result", content: "no" }, { type: "text", text: "b" }] }), "a\n\nb");

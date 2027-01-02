@@ -604,7 +604,8 @@ export class ChatView extends ItemView {
 				}
 				break;
 			case "result":
-				this.onTurnEnd(msg.subtype, msg.duration_ms);
+				// After an agent's report has been answered, its notification ends as a turn in which Claude did nothing.
+				this.onTurnEnd(msg.subtype, msg.duration_ms, msg.origin?.kind === "task-notification" && msg.num_turns === 0);
 				break;
 		}
 		this.progress.refresh();
@@ -661,13 +662,13 @@ export class ChatView extends ItemView {
 		this.refreshStatus();
 	}
 
-	private onTurnEnd(subtype: string, durationMs: number): void {
+	private onTurnEnd(subtype: string, durationMs: number, empty: boolean): void {
 		this.transcript.endTurn();
 		this.progress.end();
 		const time = durationMs < 60_000 ? `${(durationMs / 1000).toFixed(1)}s` : formatDuration(durationMs);
 		const agents = this.session.tasks.size;
 		if (this.stopping) this.transcript.note("Stopped.");
-		else {
+		else if (!empty || subtype !== "success") {
 			const outcome = `${subtype === "success" ? "Done" : `Ended (${subtype})`} in ${time}`;
 			// Agents the turn started in the background carry on; Claude picks up when they report back (RND-9).
 			this.transcript.note(agents ? `${outcome}. ${agents === 1 ? "An agent is" : `${agents} agents are`} still working.` : outcome);

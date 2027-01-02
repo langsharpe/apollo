@@ -214,7 +214,7 @@ export class ApolloSettingTab extends PluginSettingTab {
 			},
 			{
 				name: "Default permission mode",
-				desc: "How new chats handle permissions. Each chat can change it from its toolbar. Auto needs a model that supports it, which rules out Haiku.",
+				desc: "How new chats handle permissions. Each chat can change it from its toolbar. Auto needs a model that supports it, which rules out some older ones.",
 				control: {
 					type: "dropdown",
 					key: "defaultPermissionMode",
@@ -232,7 +232,7 @@ export class ApolloSettingTab extends PluginSettingTab {
 			},
 			{
 				name: "Default effort",
-				desc: "How hard Claude thinks in new chats. Default uses the model's own level. Change it per chat from the toolbar. Models without effort levels, like Haiku, ignore it.",
+				desc: "How hard Claude thinks in new chats. Default uses the model's own level. Change it per chat from the toolbar. Models without effort levels, like Haiku 4.5, ignore it.",
 				control: {
 					type: "dropdown",
 					key: "defaultEffort",
