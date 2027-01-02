@@ -238,6 +238,7 @@ Then by hand:
 ## 5. Model, effort and mode
 
 - [ ] Change the model, effort and mode mid-chat from the toolbar. The next turn works, and the info icon's tooltip shows the new model.
+- [ ] In a narrow pane (about 300 px, such as the right sidebar) the toolbar wraps, with Send and Stop in view and no sideways scrolling.
 - [ ] The effort dropdown is hidden for Haiku.
 - [ ] `/model`, `/effort high` and `/mode plan` do the same from the input, and the dropdowns follow.
 

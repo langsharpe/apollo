@@ -947,8 +947,10 @@ code.apollo-ref {
 	color: var(--text-accent);
 }
 
+/* Wraps in a narrow pane or the sidebar, so Send and Stop stay in reach. */
 .apollo-toolbar {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--size-4-2);
 	margin-top: var(--size-4-2);
